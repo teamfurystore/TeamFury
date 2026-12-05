@@ -122,6 +122,15 @@ export function NewTicketWizard({
   const [accountSort, setAccountSort] = useState<AccountSort>("recent");
 
   useEffect(() => {
+    if (!accountPickerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAccountPickerOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [accountPickerOpen]);
+
+  useEffect(() => {
     if (category !== "Account Purchase" || accounts.length > 0) return;
     let active = true;
     setAccountsLoading(true);
@@ -510,28 +519,28 @@ export function NewTicketWizard({
                   <p className="text-xs font-bold text-red-400 uppercase tracking-wider">
                     Purchase Information
                   </p>
-                  {selectedAccount && (
-                    <button
-                      type="button"
-                      onClick={() => setAccountPickerOpen((v) => !v)}
-                      className="text-xs font-semibold text-white/70 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1 rounded-full transition-colors cursor-pointer"
-                    >
-                      {accountPickerOpen ? "Close Account List" : "Change Account"}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAccountPickerOpen(true)}
+                    className="text-xs font-semibold text-white/80 hover:text-white bg-white/8 hover:bg-white/15 border border-white/15 hover:border-red-500/40 px-3.5 py-1.5 rounded-full transition-colors cursor-pointer"
+                  >
+                    {selectedAccount
+                      ? "Change Account"
+                      : `Browse & Select Account (${accounts.length})`}
+                  </button>
                 </div>
 
                 {/* Selected Account Preview Card */}
-                {selectedAccount && (
+                {selectedAccount ? (
                   <div className="flex items-center gap-3.5 p-3 rounded-xl bg-red-500/8 border border-red-500/30">
                     {selectedAccount.image ? (
                       <img
                         src={selectedAccount.image}
                         alt={selectedAccount.title}
-                        className="w-14 h-14 rounded-lg object-cover shrink-0 bg-black/50"
+                        className="w-16 h-16 rounded-lg object-cover shrink-0 bg-black/50"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-lg bg-white/5 flex items-center justify-center shrink-0">
+                      <div className="w-16 h-16 rounded-lg bg-white/5 flex items-center justify-center shrink-0">
                         <Gamepad2 className="size-6 text-red-400" />
                       </div>
                     )}
@@ -556,107 +565,165 @@ export function NewTicketWizard({
                       </p>
                     </div>
                   </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setAccountPickerOpen(true)}
+                    className="w-full py-5 px-4 rounded-xl border border-dashed border-white/15 hover:border-red-500/45 bg-white/[0.02] hover:bg-white/[0.04] flex flex-col items-center justify-center gap-1.5 text-center transition-all cursor-pointer"
+                  >
+                    <Gamepad2 className="size-6 text-red-400" />
+                    <span className="text-xs font-semibold text-white">
+                      Click to Choose an Account ({accounts.length} available)
+                    </span>
+                    <span className="text-[11px] text-white/45">
+                      Opens the full account browser with search &amp; price sorting
+                    </span>
+                  </button>
                 )}
 
-                {/* Compact Account Picker Window (when no specific account selected or user clicked Change) */}
-                {(!selectedAccount || accountPickerOpen) && (
-                  <div className="rounded-xl border border-white/10 bg-[#0d0d10] p-3.5 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-white/80">
-                        Select an Account to Purchase ({accounts.length} available)
-                      </p>
-                      <div className="flex items-center gap-1.5">
-                        <ArrowUpDown className="size-3.5 text-white/40" />
-                        <select
-                          value={accountSort}
-                          onChange={(e) => setAccountSort(e.target.value as AccountSort)}
-                          className="bg-[#18181c] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-red-500"
-                        >
-                          <option value="recent">Most Recent</option>
-                          <option value="price-asc">Price: Low → High</option>
-                          <option value="price-desc">Price: High → Low</option>
-                          <option value="skins">Most Skins</option>
-                        </select>
+                {/* Full-Screen Modal Window for Picking an Account (4 per row on desktop) */}
+                {accountPickerOpen && (
+                  <div
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md"
+                    onClick={() => setAccountPickerOpen(false)}
+                  >
+                    <div
+                      className="w-full max-w-6xl max-h-[88vh] bg-[#111115] border border-white/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {/* Modal Header */}
+                      <div className="px-5 py-4 border-b border-white/10 bg-[#15151b] flex flex-wrap items-center justify-between gap-3 shrink-0">
+                        <div>
+                          <p className="text-[10px] font-bold tracking-[0.25em] uppercase text-red-500">
+                            ACCOUNT PURCHASE
+                          </p>
+                          <h3 className="text-lg font-extrabold text-white">
+                            Select an Account ({accounts.length} available)
+                          </h3>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <div className="relative">
+                            <Search className="size-3.5 text-white/35 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              type="text"
+                              value={accountQuery}
+                              onChange={(e) => setAccountQuery(e.target.value)}
+                              placeholder="Search title, slug, rank..."
+                              className="w-56 sm:w-64 bg-white/5 border border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-red-500"
+                            />
+                          </div>
+
+                          <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">
+                            <ArrowUpDown className="size-3.5 text-white/45" />
+                            <select
+                              value={accountSort}
+                              onChange={(e) => setAccountSort(e.target.value as AccountSort)}
+                              className="bg-transparent text-xs font-medium text-white focus:outline-none cursor-pointer"
+                            >
+                              <option value="recent" className="bg-[#18181c]">Most Recent</option>
+                              <option value="price-asc" className="bg-[#18181c]">Price: Low → High</option>
+                              <option value="price-desc" className="bg-[#18181c]">Price: High → Low</option>
+                              <option value="skins" className="bg-[#18181c]">Most Skins</option>
+                            </select>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setAccountPickerOpen(false)}
+                            aria-label="Close account selector"
+                            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
+                          >
+                            <X className="size-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Modal Grid Body (4 accounts per row on desktop) */}
+                      <div className="flex-1 overflow-y-auto p-5">
+                        {accountsLoading ? (
+                          <div className="py-16 flex items-center justify-center gap-2.5 text-sm text-white/50">
+                            <Loader2 className="size-5 animate-spin text-red-400" />
+                            <span>Loading live accounts...</span>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            {accounts
+                              .filter((a) => {
+                                if (!accountQuery.trim()) return true;
+                                const needle = accountQuery.trim().toLowerCase();
+                                return (
+                                  a.title.toLowerCase().includes(needle) ||
+                                  a.slug.toLowerCase().includes(needle) ||
+                                  (a.current_rank ?? "").toLowerCase().includes(needle) ||
+                                  (a.region ?? "").toLowerCase().includes(needle)
+                                );
+                              })
+                              .sort((a, b) => {
+                                const pa = a.discounted_price > 0 ? a.discounted_price : a.price;
+                                const pb = b.discounted_price > 0 ? b.discounted_price : b.price;
+                                if (accountSort === "price-asc") return pa - pb;
+                                if (accountSort === "price-desc") return pb - pa;
+                                if (accountSort === "skins") return (b.skins ?? 0) - (a.skins ?? 0);
+                                return 0;
+                              })
+                              .map((acc) => {
+                                const effectivePrice =
+                                  acc.discounted_price > 0 ? acc.discounted_price : acc.price;
+                                const isPicked = selectedAccount?.id === acc.id;
+                                return (
+                                  <button
+                                    key={acc.id}
+                                    type="button"
+                                    onClick={() => handleSelectAccount(acc)}
+                                    className={cn(
+                                      "group flex flex-col rounded-2xl border overflow-hidden text-left transition-all hover:-translate-y-0.5 cursor-pointer",
+                                      isPicked
+                                        ? "bg-red-600/15 border-red-500 ring-1 ring-red-500/40"
+                                        : "bg-white/[0.03] border-white/10 hover:bg-white/[0.06] hover:border-red-500/45",
+                                    )}
+                                  >
+                                    <div className="relative aspect-video w-full bg-black/50 overflow-hidden">
+                                      {acc.image ? (
+                                        <img
+                                          src={acc.image}
+                                          alt={acc.title}
+                                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                        />
+                                      ) : (
+                                        <div className="w-full h-full flex items-center justify-center">
+                                          <Gamepad2 className="size-8 text-white/20" />
+                                        </div>
+                                      )}
+                                      <span className="absolute top-2 left-2 text-[10px] font-mono font-bold bg-black/75 backdrop-blur-sm text-red-400 border border-white/10 px-2 py-0.5 rounded-md">
+                                        {acc.slug}
+                                      </span>
+                                    </div>
+
+                                    <div className="p-3.5 flex flex-col gap-1.5 flex-1">
+                                      <p className="text-xs font-bold text-white line-clamp-2 group-hover:text-red-400 transition-colors">
+                                        {acc.title}
+                                      </p>
+                                      <p className="text-[11px] text-white/50">
+                                        {acc.current_rank || "Unranked"}
+                                        {acc.region ? ` · ${acc.region}` : ""}
+                                      </p>
+                                      <div className="mt-auto pt-2 border-t border-white/8 flex items-center justify-between">
+                                        <span className="text-[11px] text-white/60">
+                                          {acc.skins} Skins{acc.knives > 0 ? ` · ${acc.knives} Knives` : ""}
+                                        </span>
+                                        <span className="text-sm font-extrabold text-red-400">
+                                          ₹{effectivePrice.toLocaleString("en-IN")}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                          </div>
+                        )}
                       </div>
                     </div>
-
-                    <div className="relative">
-                      <Search className="size-3.5 text-white/35 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="text"
-                        value={accountQuery}
-                        onChange={(e) => setAccountQuery(e.target.value)}
-                        placeholder="Search by title, slug (e.g. J0556), or rank..."
-                        className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-red-500"
-                      />
-                    </div>
-
-                    {accountsLoading ? (
-                      <div className="py-6 flex items-center justify-center gap-2 text-xs text-white/40">
-                        <Loader2 className="size-4 animate-spin text-red-400" />
-                        <span>Loading live accounts...</span>
-                      </div>
-                    ) : (
-                      <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
-                        {accounts
-                          .filter((a) => {
-                            if (!accountQuery.trim()) return true;
-                            const needle = accountQuery.trim().toLowerCase();
-                            return (
-                              a.title.toLowerCase().includes(needle) ||
-                              a.slug.toLowerCase().includes(needle) ||
-                              (a.current_rank ?? "").toLowerCase().includes(needle) ||
-                              (a.region ?? "").toLowerCase().includes(needle)
-                            );
-                          })
-                          .sort((a, b) => {
-                            const pa = a.discounted_price > 0 ? a.discounted_price : a.price;
-                            const pb = b.discounted_price > 0 ? b.discounted_price : b.price;
-                            if (accountSort === "price-asc") return pa - pb;
-                            if (accountSort === "price-desc") return pb - pa;
-                            if (accountSort === "skins") return (b.skins ?? 0) - (a.skins ?? 0);
-                            return 0;
-                          })
-                          .map((acc) => {
-                            const effectivePrice =
-                              acc.discounted_price > 0 ? acc.discounted_price : acc.price;
-                            const isPicked = selectedAccount?.id === acc.id;
-                            return (
-                              <button
-                                key={acc.id}
-                                type="button"
-                                onClick={() => handleSelectAccount(acc)}
-                                className={cn(
-                                  "w-full flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all cursor-pointer",
-                                  isPicked
-                                    ? "bg-red-600/15 border-red-500"
-                                    : "bg-white/[0.03] border-white/10 hover:bg-white/[0.07] hover:border-white/25",
-                                )}
-                              >
-                                {acc.image && (
-                                  <img
-                                    src={acc.image}
-                                    alt={acc.title}
-                                    className="w-11 h-11 rounded-lg object-cover shrink-0 bg-black/40"
-                                  />
-                                )}
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-semibold text-white truncate">
-                                    {acc.title}
-                                  </p>
-                                  <p className="text-[11px] text-white/50 mt-0.5">
-                                    {acc.slug} · {acc.current_rank || "Unranked"} · {acc.skins} Skins
-                                    {acc.knives > 0 ? ` · ${acc.knives} Knives` : ""}
-                                  </p>
-                                </div>
-                                <span className="text-xs font-bold text-red-400 shrink-0">
-                                  ₹{effectivePrice.toLocaleString("en-IN")}
-                                </span>
-                              </button>
-                            );
-                          })}
-                      </div>
-                    )}
                   </div>
                 )}
 
