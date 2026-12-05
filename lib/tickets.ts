@@ -13,6 +13,7 @@ import {
   renderTicketEmail,
   sendMail,
 } from "@/lib/mail";
+import { sendDiscordTicketWebhook } from "@/lib/discord";
 import {
   createAdminNotification,
   createUserNotification,
@@ -440,6 +441,22 @@ export async function createTicket(
     );
   }
 
+  // Admin Discord webhook alert
+  await quietly("admin new ticket discord webhook", () =>
+    sendDiscordTicketWebhook({
+      title: `${ticket.priority === "Urgent" ? "[URGENT] " : ""}New Ticket #${ticket.ticket_code} — ${ticket.subject}`,
+      description: input.description,
+      ticketCode: ticket.ticket_code,
+      color: ticket.priority === "Urgent" ? 0xdc2626 : 0xef4444,
+      fields: [
+        { name: "Category", value: `${ticket.category}${ticket.subcategory ? ` → ${ticket.subcategory}` : ""}` },
+        { name: "Department", value: ticket.department },
+        { name: "Priority", value: ticket.priority },
+        { name: "Customer", value: `${user.name} (${user.email || user.id})`, inline: false },
+      ],
+    }),
+  );
+
   return ticket;
 }
 
@@ -559,6 +576,20 @@ export async function addUserReply(
       ),
     );
   }
+
+  await quietly("staff reply discord webhook", () =>
+    sendDiscordTicketWebhook({
+      title: `${wasResolved ? "Ticket Reopened" : "Customer Replied"} — #${ticket.ticket_code}`,
+      description: body,
+      ticketCode: ticket.ticket_code,
+      color: wasResolved ? 0xf59e0b : 0x3b82f6,
+      fields: [
+        { name: "Customer", value: `${user.name} (${user.email || user.id})` },
+        { name: "Status", value: nextStatus },
+        { name: "Assigned To", value: ticket.assigned_to_name || "Unassigned" },
+      ],
+    }),
+  );
 }
 
 export async function addAdminReply(
@@ -843,6 +874,19 @@ export async function customerReopenTicket(
     );
   }
 
+  await quietly("reopen discord webhook", () =>
+    sendDiscordTicketWebhook({
+      title: `Ticket Reopened by Customer — #${ticket.ticket_code}`,
+      ticketCode: ticket.ticket_code,
+      color: 0xf59e0b,
+      fields: [
+        { name: "Customer", value: `${user.name} (${user.email || user.id})` },
+        { name: "Category", value: ticket.category },
+        { name: "Status", value: "Waiting for Support" },
+      ],
+    }),
+  );
+
   return updated as TicketRow;
 }
 
@@ -998,6 +1042,19 @@ export async function updateAdminTicket(
         ),
       );
     }
+
+    await quietly("resolved discord webhook", () =>
+      sendDiscordTicketWebhook({
+        title: `Ticket Resolved — #${ticket.ticket_code}`,
+        description: resolution,
+        ticketCode: ticket.ticket_code,
+        color: 0x10b981,
+        fields: [
+          { name: "Resolved By", value: admin.name || "Support Staff" },
+          { name: "Customer", value: ticket.user_email || ticket.user_id },
+        ],
+      }),
+    );
   } else if (becameClosed) {
     await quietly("closed user notification", () =>
       createUserNotification({
@@ -1155,6 +1212,20 @@ export async function claimTicket(
       ),
     );
   }
+
+  await quietly("claim ticket discord webhook", () =>
+    sendDiscordTicketWebhook({
+      title: `Ticket Claimed — #${ticket.ticket_code}`,
+      description: `${admin.name} claimed this ticket and moved status to ${nextStatus}.`,
+      ticketCode: ticket.ticket_code,
+      color: 0x3b82f6,
+      fields: [
+        { name: "Specialist", value: admin.name },
+        { name: "Department", value: ticket.department },
+        { name: "Customer", value: ticket.user_email || ticket.user_id },
+      ],
+    }),
+  );
 
   return updated as TicketRow;
 }
