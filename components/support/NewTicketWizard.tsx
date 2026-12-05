@@ -588,11 +588,11 @@ export function NewTicketWizard({
                     onClick={() => setAccountPickerOpen(false)}
                   >
                     <div
-                      className="w-full max-w-6xl max-h-[88vh] bg-[#111115] border border-white/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+                      className="w-full max-w-6xl max-h-[88vh] bg-black border border-white/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {/* Modal Header */}
-                      <div className="px-5 py-4 border-b border-white/10 bg-[#15151b] flex flex-wrap items-center justify-between gap-3 shrink-0">
+                      <div className="px-5 py-4 border-b border-white/10 bg-black flex flex-wrap items-center justify-between gap-3 shrink-0">
                         <div>
                           <p className="text-[10px] font-bold tracking-[0.25em] uppercase text-red-500">
                             ACCOUNT PURCHASE
@@ -680,7 +680,7 @@ export function NewTicketWizard({
                                       "group flex flex-col rounded-2xl border overflow-hidden text-left transition-all hover:-translate-y-0.5 cursor-pointer",
                                       isPicked
                                         ? "bg-red-600/15 border-red-500 ring-1 ring-red-500/40"
-                                        : "bg-white/[0.03] border-white/10 hover:bg-white/[0.06] hover:border-red-500/45",
+                                        : "bg-[#0a0a0a] border-white/12 hover:bg-[#121214] hover:border-red-500/45",
                                     )}
                                   >
                                     <div className="relative aspect-video w-full bg-black/50 overflow-hidden">
