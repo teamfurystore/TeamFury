@@ -3,9 +3,9 @@ import "server-only";
 import { cookies } from "next/headers";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { createClient } from "@supabase/supabase-js";
 
 import { HttpError } from "@/lib/http";
-import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export interface SessionUser {
   id: string;
@@ -30,7 +30,17 @@ async function getSupabaseAdminSession(): Promise<{ id: string; email: string; n
     const token = cookieStore.get("sb-access-token")?.value;
     if (!token) return null;
 
-    const supabase = getSupabaseAdmin();
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key =
+      process.env.SUPABASE_SECRET_KEY ||
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !key) return null;
+
+    const supabase = createClient(url, key, {
+      auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+    });
     const { data: userData, error } = await supabase.auth.getUser(token);
     if (error || !userData.user) return null;
 

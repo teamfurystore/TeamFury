@@ -17,12 +17,16 @@ let client: SupabaseClient | null = null;
 export function getSupabaseAdmin(): SupabaseClient {
   if (client) return client;
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.SUPPORT_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey =
+    process.env.SUPPORT_SUPABASE_SECRET_KEY ||
+    process.env.SUPPORT_SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url || !serviceRoleKey) {
     throw new Error(
-      "Missing Supabase configuration. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY.",
+      "Missing Support Supabase configuration. Set SUPPORT_SUPABASE_URL and SUPPORT_SUPABASE_SECRET_KEY (or NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY).",
     );
   }
 
