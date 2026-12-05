@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Send, Sparkles, Trash2, X, ExternalLink } from "lucide-react";
+import { Send, Sparkles, Trash2, X, ExternalLink, Maximize2, Minimize2 } from "lucide-react";
 import type { KayoRecommendedProduct } from "@/app/api/kayo-ai/route";
 
 interface ChatMessage {
@@ -49,6 +49,7 @@ export default function KayoAiWidget() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
@@ -195,24 +196,30 @@ export default function KayoAiWidget() {
     >
       {/* Chat Window */}
       {open && (
-        <div className="w-[calc(100vw-2.5rem)] sm:w-[375px] h-[540px] max-h-[82vh] bg-[#0e0e11]/95 backdrop-blur-xl border border-white/12 rounded-2xl shadow-2xl shadow-black/80 flex flex-col overflow-hidden animate-scale-in">
+        <div
+          className={`bg-[#0e0e11]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl shadow-black/85 flex flex-col overflow-hidden animate-scale-in transition-all duration-200 ${
+            expanded
+              ? "w-[calc(100vw-2rem)] sm:w-[560px] md:w-[620px] h-[660px] md:h-[700px] max-h-[88vh]"
+              : "w-[calc(100vw-2rem)] sm:w-[430px] md:w-[460px] h-[580px] md:h-[640px] max-h-[85vh]"
+          }`}
+        >
           {/* Header */}
-          <div className="px-4 py-3.5 bg-gradient-to-r from-[#1a0d10] via-[#131014] to-[#0e0e11] border-b border-red-500/40 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="relative w-10 h-10 rounded-full bg-black/60 border border-red-500/40 overflow-hidden shrink-0">
+          <div className="px-5 py-4 bg-gradient-to-r from-[#1c0d11] via-[#141016] to-[#0e0e11] border-b border-red-500/40 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-3.5">
+              <div className="relative w-11 h-11 rounded-full bg-black/60 border border-red-500/45 overflow-hidden shrink-0">
                 <img
                   src="/kayo-avatar.png"
                   alt="KAYO AI"
                   className="w-full h-full object-cover"
                 />
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#131014]" />
+                <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#131014]" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-sm tracking-wide text-white">KAYO</span>
-                  <span className="font-extrabold text-sm tracking-wide text-red-500">AI</span>
+                  <span className="font-extrabold text-base tracking-wide text-white">KAYO</span>
+                  <span className="font-extrabold text-base tracking-wide text-red-500">AI</span>
                 </div>
-                <p className="text-[10px] font-semibold tracking-[0.16em] uppercase text-white/45">
+                <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-white/50">
                   YOUR VALORANT ASSISTANT
                 </p>
               </div>
@@ -221,10 +228,19 @@ export default function KayoAiWidget() {
             <div className="flex items-center gap-1">
               <button
                 type="button"
+                onClick={() => setExpanded((v) => !v)}
+                aria-label={expanded ? "Compact chat size" : "Expand chat size"}
+                title={expanded ? "Compact size" : "Expand size"}
+                className="hidden sm:flex w-8 h-8 rounded-lg items-center justify-center text-white/45 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              </button>
+              <button
+                type="button"
                 onClick={handleClear}
                 aria-label="Clear chat"
                 title="Clear chat"
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-white/45 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <Trash2 size={15} />
               </button>
@@ -232,21 +248,21 @@ export default function KayoAiWidget() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close KAYO AI"
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-white/45 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
-                <X size={16} />
+                <X size={17} />
               </button>
             </div>
           </div>
 
           {/* Dream Account Quick Pill */}
-          <div className="px-4 pt-3 pb-2 border-b border-white/5 bg-[#0e0e11] shrink-0">
+          <div className="px-5 pt-3.5 pb-2.5 border-b border-white/5 bg-[#0e0e11] shrink-0">
             <button
               type="button"
               onClick={startDreamFinder}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold text-red-300 bg-red-500/12 hover:bg-red-500/20 border border-red-500/35 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs md:text-[13px] font-semibold text-red-300 bg-red-500/12 hover:bg-red-500/20 border border-red-500/35 transition-colors cursor-pointer"
             >
-              <Sparkles size={13} className="text-red-400" />
+              <Sparkles size={14} className="text-red-400" />
               <span>Find My Dream Account ✨</span>
             </button>
           </div>
@@ -254,7 +270,7 @@ export default function KayoAiWidget() {
           {/* Messages */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3.5 scrollbar-thin"
+            className="flex-1 overflow-y-auto px-5 py-4 space-y-4 scrollbar-thin"
           >
             {messages.map((msg) => (
               <div
@@ -262,10 +278,10 @@ export default function KayoAiWidget() {
                 className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                  className={`max-w-[88%] rounded-2xl px-4 py-3 text-[13px] md:text-sm leading-relaxed ${
                     msg.role === "user"
                       ? "bg-red-600/90 text-white rounded-br-sm"
-                      : "bg-white/[0.06] border border-white/10 text-white/85 rounded-bl-sm"
+                      : "bg-white/[0.06] border border-white/10 text-white/90 rounded-bl-sm"
                   }`}
                 >
                   {renderFormattedText(msg.text)}
@@ -273,7 +289,7 @@ export default function KayoAiWidget() {
 
                 {/* Recommended Account Cards */}
                 {msg.products && msg.products.length > 0 && (
-                  <div className="mt-2 w-full space-y-2">
+                  <div className="mt-2.5 w-full space-y-2.5">
                     {msg.products.map((p) => {
                       const effectivePrice = p.discounted_price > 0 ? p.discounted_price : p.price;
                       return (
@@ -281,28 +297,28 @@ export default function KayoAiWidget() {
                           key={p.id}
                           href={`/shop/${p.slug}`}
                           onClick={() => setOpen(false)}
-                          className="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-red-500/40 transition-all group"
+                          className="flex items-center gap-3.5 p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-red-500/45 transition-all group"
                         >
                           {p.image && (
                             <img
                               src={p.image}
                               alt={p.title}
-                              className="w-12 h-12 rounded-lg object-cover shrink-0 bg-black/40"
+                              className="w-14 h-14 rounded-lg object-cover shrink-0 bg-black/40"
                             />
                           )}
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-white truncate group-hover:text-red-400 transition-colors">
+                            <p className="text-[13px] font-semibold text-white truncate group-hover:text-red-400 transition-colors">
                               {p.title}
                             </p>
-                            <p className="text-[11px] text-white/50 mt-0.5">
+                            <p className="text-xs text-white/55 mt-0.5">
                               {p.current_rank || "Unranked"} · {p.skins} Skins
                               {p.knives > 0 ? ` · ${p.knives} Knives` : ""}
                             </p>
-                            <p className="text-xs font-bold text-red-400 mt-0.5">
+                            <p className="text-[13px] font-bold text-red-400 mt-0.5">
                               ₹{effectivePrice.toLocaleString("en-IN")}
                             </p>
                           </div>
-                          <ExternalLink size={13} className="text-white/30 group-hover:text-red-400 shrink-0" />
+                          <ExternalLink size={14} className="text-white/35 group-hover:text-red-400 shrink-0" />
                         </Link>
                       );
                     })}
@@ -311,7 +327,7 @@ export default function KayoAiWidget() {
 
                 {/* Action Links */}
                 {msg.links && msg.links.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <div className="mt-2.5 flex flex-wrap gap-2">
                     {msg.links.map((link) =>
                       link.href.startsWith("http") ? (
                         <a
@@ -319,17 +335,17 @@ export default function KayoAiWidget() {
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/30 transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/30 transition-colors"
                         >
                           {link.label}
-                          <ExternalLink size={10} />
+                          <ExternalLink size={11} />
                         </a>
                       ) : (
                         <Link
                           key={link.href}
                           href={link.href}
                           onClick={() => setOpen(false)}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/30 transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/30 transition-colors"
                         >
                           {link.label}
                         </Link>
@@ -340,13 +356,13 @@ export default function KayoAiWidget() {
 
                 {/* Quick Reply Chips */}
                 {msg.quickReplies && msg.quickReplies.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {msg.quickReplies.map((qr) => (
                       <button
                         key={qr}
                         type="button"
                         onClick={() => sendQuery(qr)}
-                        className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/12 text-white/70 hover:text-white border border-white/10 transition-colors cursor-pointer"
+                        className="text-xs px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/12 text-white/75 hover:text-white border border-white/10 transition-colors cursor-pointer"
                       >
                         {qr}
                       </button>
@@ -358,10 +374,10 @@ export default function KayoAiWidget() {
 
             {loading && (
               <div className="flex items-start">
-                <div className="bg-white/[0.06] border border-white/10 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs text-white/50 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-bounce" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-bounce [animation-delay:0.15s]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-bounce [animation-delay:0.3s]" />
+                <div className="bg-white/[0.06] border border-white/10 rounded-2xl rounded-bl-sm px-4 py-3 text-xs text-white/50 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-red-400 animate-bounce" />
+                  <span className="w-2 h-2 rounded-full bg-red-400 animate-bounce [animation-delay:0.15s]" />
+                  <span className="w-2 h-2 rounded-full bg-red-400 animate-bounce [animation-delay:0.3s]" />
                 </div>
               </div>
             )}
@@ -373,17 +389,17 @@ export default function KayoAiWidget() {
               e.preventDefault();
               sendQuery(input);
             }}
-            className="p-3 border-t border-white/10 bg-[#0b0b0e] shrink-0"
+            className="p-3.5 border-t border-white/10 bg-[#0b0b0e] shrink-0"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={startDreamFinder}
                 title="Find My Dream Account"
                 aria-label="Find My Dream Account"
-                className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/60 hover:text-red-400 transition-colors shrink-0 cursor-pointer"
+                className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/60 hover:text-red-400 transition-colors shrink-0 cursor-pointer"
               >
-                <Sparkles size={15} />
+                <Sparkles size={16} />
               </button>
 
               <input
@@ -391,19 +407,19 @@ export default function KayoAiWidget() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about accounts, prices..."
-                className="flex-1 bg-white/[0.04] border border-red-500/35 focus:border-red-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-white/35 focus:outline-none transition-colors"
+                className="flex-1 bg-white/[0.04] border border-red-500/35 focus:border-red-500 rounded-xl px-4 py-2.5 text-[13px] md:text-sm text-white placeholder-white/35 focus:outline-none transition-colors"
               />
 
               <button
                 type="submit"
                 disabled={!input.trim() || loading}
                 aria-label="Send message"
-                className="w-9 h-9 rounded-xl bg-red-600/85 hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer"
+                className="w-10 h-10 rounded-xl bg-red-600/85 hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer"
               >
-                <Send size={14} />
+                <Send size={15} />
               </button>
             </div>
-            <p className="text-center text-[9px] font-semibold tracking-[0.22em] uppercase text-white/25 mt-2">
+            <p className="text-center text-[10px] font-semibold tracking-[0.22em] uppercase text-white/30 mt-2">
               — POWERED BY KAYO AI —
             </p>
           </form>
@@ -442,7 +458,7 @@ export default function KayoAiWidget() {
           setDismissed(true);
         }}
         aria-label={open ? "Close KAYO AI assistant" : "Open KAYO AI assistant"}
-        className="group relative w-14 h-14 rounded-full bg-[#111115] border-2 border-red-500/60 hover:border-red-400 shadow-lg shadow-red-600/25 hover:shadow-red-500/45 transition-all hover:scale-105 active:scale-95 overflow-visible cursor-pointer"
+        className="group relative w-14 h-14 md:w-16 md:h-16 rounded-full bg-[#111115] border-2 border-red-500/65 hover:border-red-400 shadow-lg shadow-red-600/30 hover:shadow-red-500/50 transition-all hover:scale-105 active:scale-95 overflow-visible cursor-pointer"
       >
         <div className="w-full h-full rounded-full overflow-hidden">
           <img
