@@ -24,7 +24,7 @@ export default function ContactLeft() {
                 : "bg-white/5 border-white/10 hover:border-red-500/40"
             }`}
           >
-            <span className="text-2xl shrink-0">{ch.emoji}</span>
+            <ch.Icon size={24} strokeWidth={1.7} className={`shrink-0 ${ch.highlight ? "text-emerald-400" : "text-red-400"}`} aria-hidden="true" />
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-sm">{ch.title}</p>
               <p className="text-white/40 text-xs truncate">{ch.desc}</p>

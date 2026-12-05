@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
-import { ShoppingCart, Check, ChevronRight } from "lucide-react";
+import { Flame, MessageCircle, ShoppingCart, Check, ChevronRight } from "lucide-react";
 import { VP_PACKAGES, STORE_CONFIG, type VPPackage } from "@/utils/vpStore";
 import { useCart } from "@/contexts/CartContext";
 import { Plus, Minus } from "lucide-react";
@@ -44,10 +44,10 @@ function PackageCard({ pkg }: { pkg: VPPackage }) {
             )}
             <div className="flex flex-col gap-3 p-5 flex-1">
                 <div className="flex items-center justify-between">
-                    <span className="text-3xl">{pkg.icon}</span>
+                    <pkg.Icon size={30} strokeWidth={1.7} className="text-red-400" aria-hidden="true" />
                     {inCart && (
                         <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-                            <Check size={9} /> In cart
+                            <Check size={9} aria-hidden="true" /> In cart
                         </span>
                     )}
                 </div>
@@ -63,17 +63,17 @@ function PackageCard({ pkg }: { pkg: VPPackage }) {
                     <span className="text-xl font-extrabold text-white">₹{pkg.price.toLocaleString("en-IN")}</span>
                     {inCart ? (
                         <div className="flex items-center gap-2">
-                            <button onClick={() => removeVPItem(pkg.id)} className="w-7 h-7 rounded-full border border-white/15 hover:border-red-500/40 hover:bg-red-500/10 flex items-center justify-center text-white/50 hover:text-red-400 transition-all">
-                                <Minus size={12} />
+                            <button onClick={() => removeVPItem(pkg.id)} aria-label={`Remove one ${pkg.label} package`} className="w-7 h-7 rounded-full border border-white/15 hover:border-red-500/40 hover:bg-red-500/10 flex items-center justify-center text-white/50 hover:text-red-400 transition-all">
+                                <Minus size={12} aria-hidden="true" />
                             </button>
                             <span className="text-sm font-bold text-white w-5 text-center">{qty}</span>
-                            <button onClick={() => addVPItem(pkg)} className="w-7 h-7 rounded-full border border-white/15 hover:border-emerald-500/40 hover:bg-emerald-500/10 flex items-center justify-center text-white/50 hover:text-emerald-400 transition-all">
-                                <Plus size={12} />
+                            <button onClick={() => addVPItem(pkg)} aria-label={`Add one ${pkg.label} package`} className="w-7 h-7 rounded-full border border-white/15 hover:border-emerald-500/40 hover:bg-emerald-500/10 flex items-center justify-center text-white/50 hover:text-emerald-400 transition-all">
+                                <Plus size={12} aria-hidden="true" />
                             </button>
                         </div>
                     ) : (
                         <button onClick={() => addVPItem(pkg)} className="flex items-center gap-1.5 text-xs font-bold bg-red-600 hover:bg-red-500 text-white px-3.5 py-1.5 rounded-full transition-all active:scale-95">
-                            <ShoppingCart size={11} /> Add
+                            <ShoppingCart size={11} aria-hidden="true" /> Add
                         </button>
                     )}
                 </div>
@@ -105,7 +105,7 @@ export default function VPStoreClient() {
                         className="flex flex-wrap justify-center gap-2">
                         {STORE_CONFIG.trustBadges.map((b) => (
                             <span key={b.label} className="flex items-center gap-1.5 text-xs text-white/50 border border-white/10 bg-white/3 px-3.5 py-1.5 rounded-full">
-                                <span>{b.icon}</span>{b.label}
+                                <b.Icon size={14} className="text-red-400" aria-hidden="true" />{b.label}
                             </span>
                         ))}
                     </motion.div>
@@ -122,7 +122,7 @@ export default function VPStoreClient() {
                                 <p className="text-sm font-bold text-white">{step.title}</p>
                                 <p className="text-xs text-white/35 mt-0.5 leading-relaxed">{step.desc}</p>
                             </div>
-                            {i < 2 && <ChevronRight size={14} className="text-white/15 shrink-0 mt-2 hidden sm:block" />}
+                            {i < 2 && <ChevronRight size={14} className="text-white/15 shrink-0 mt-2 hidden sm:block" aria-hidden="true" />}
                         </div>
                     ))}
                 </div>
@@ -139,7 +139,7 @@ export default function VPStoreClient() {
                             </div>
                             <div className="flex items-center gap-1.5 text-xs text-white/30">
                                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                                🔥 {STORE_CONFIG.liveCount.toLocaleString()} bought recently
+                                <Flame size={13} className="text-orange-400" aria-hidden="true" /> {STORE_CONFIG.liveCount.toLocaleString()} bought recently
                             </div>
                         </div>
 
@@ -172,7 +172,7 @@ export default function VPStoreClient() {
                         <div className="flex gap-2 shrink-0">
                             <a href={STORE_CONFIG.discordUrl} target="_blank" rel="noopener noreferrer"
                                 className="flex items-center gap-1.5 text-xs font-semibold border border-[#5865F2]/25 hover:border-[#5865F2]/50 text-[#7289da] px-4 py-2 rounded-full transition-all">
-                                💬 Discord
+                                <MessageCircle size={14} aria-hidden="true" /> Discord
                             </a>
                         </div>
                     </div>

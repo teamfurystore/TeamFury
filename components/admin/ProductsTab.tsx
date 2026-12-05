@@ -11,7 +11,7 @@ import DeleteConfirm from "./DeleteConfirm";
 import SkinPickerPopup from "@/components/shop/SkinPickerPopup";
 import { type Rank } from "@/utils/products";
 import { ROUTE_ADMIN_PRODUCTS, ROUTE_ADMIN_PRODUCT_DELETE } from "@/utils/routes";
-import { ArrowUpDown, Search, X } from "lucide-react";
+import { ArrowUpDown, Palette, RefreshCw, Search, X } from "lucide-react";
 
 const SORT_OPTIONS = [
   { label: "Most Recent", value: "recent" },
@@ -408,7 +408,7 @@ export default function ProductsTab() {
               onClick={() => setSkinsTarget(row)}
               className="relative text-xs font-medium px-3 py-1.5 rounded-lg transition-colors text-violet-400 hover:text-violet-300 border border-violet-500/20 hover:border-violet-500/40 hover:bg-violet-500/5"
             >
-              🎨 Skins
+              <Palette size={14} aria-hidden="true" /> Skins
               {savedCount > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 min-w-4.5 h-4.5 flex items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white px-1 leading-none">
                   {savedCount}
@@ -433,28 +433,29 @@ export default function ProductsTab() {
     <div className="flex flex-col gap-4">
       {/* ── Toolbar ── */}
       <div className="flex flex-col gap-3">
-        {/* Row 1: title + actions */}
+        {/* Row 1: counts + actions */}
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-white">Products</p>
-            <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-xs text-white/40">
-                {displayed.length}{displayed.length !== data.length ? ` of ${data.length}` : ""} total
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-white/50 font-medium">
+                {displayed.length}{displayed.length !== data.length ? ` of ${data.length}` : ""} accounts
               </span>
               {active > 0 && (
-                <span className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/15 px-1.5 py-0.5 rounded-md">
+                <span className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/15 px-2 py-0.5 rounded-md font-medium">
                   {active} active
                 </span>
               )}
               {inactive > 0 && (
-                <span className="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/15 px-1.5 py-0.5 rounded-md">
+                <span className="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/15 px-2 py-0.5 rounded-md font-medium">
                   {inactive} inactive
                 </span>
               )}
             </div>
           </div>
-          <div className="flex gap-1.5">
-            <Btn variant="ghost" onClick={load} disabled={loading}>↻ Refresh</Btn>
+          <div className="flex items-center gap-2">
+            <Btn variant="ghost" onClick={load} disabled={loading}>
+              <span className="inline-flex items-center gap-1.5"><RefreshCw size={13} aria-hidden="true" />Refresh</span>
+            </Btn>
             <Btn variant="primary" onClick={openAdd}>+ Add Product</Btn>
           </div>
         </div>
@@ -463,7 +464,7 @@ export default function ProductsTab() {
         <div className="flex items-center gap-2">
           {/* Search */}
           <div className="relative flex-1 max-w-sm">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" aria-hidden="true" />
             <input
               type="text"
               value={query}
@@ -472,8 +473,8 @@ export default function ProductsTab() {
               className="w-full bg-white/5 border border-white/10 rounded-xl pl-8 pr-8 py-2 text-xs text-white placeholder-white/25 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 transition-all"
             />
             {query && (
-              <button onClick={() => setQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70 transition-colors">
-                <X size={12} />
+              <button onClick={() => setQuery("")} aria-label="Clear product search" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70 transition-colors">
+                <X size={12} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -485,7 +486,7 @@ export default function ProductsTab() {
               className={`flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-xl border transition-all ${sortOpen ? "bg-white/10 border-white/20 text-white" : "bg-white/5 border-white/10 text-white/50 hover:text-white hover:border-white/20"
                 }`}
             >
-              <ArrowUpDown size={12} />
+              <ArrowUpDown size={12} aria-hidden="true" />
               {SORT_OPTIONS.find((o) => o.value === sort)?.label}
             </button>
             {sortOpen && (
@@ -783,15 +784,15 @@ function Btn({
   variant?: "ghost" | "primary" | "danger";
 }) {
   const s = {
-    ghost: "text-white/50 hover:text-white border border-white/10 hover:border-white/20 hover:bg-white/5",
-    primary: "text-white bg-white/10 hover:bg-white/15 border border-white/10",
+    ghost: "text-white/60 hover:text-white border border-white/10 hover:border-white/20 hover:bg-white/5",
+    primary: "text-white bg-red-600 hover:bg-red-500 font-semibold shadow-sm border border-red-500/30",
     danger: "text-red-400 hover:text-red-300 border border-red-500/15 hover:border-red-500/30 hover:bg-red-500/5",
   };
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${s[variant]}`}
+      className={`text-xs font-medium px-3.5 py-2 rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${s[variant]}`}
     >
       {children}
     </button>

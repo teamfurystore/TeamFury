@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
+import { Handshake, ShieldCheck, ShieldX, Zap } from "lucide-react";
 import { ABOUT_HERO, ABOUT_STATS } from "@/utils/about";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import StaggerReveal from "@/components/ui/StaggerReveal";
@@ -98,18 +99,6 @@ export default function AboutHero() {
           />
         </div>
 
-        {/* Scroll cue */}
-        <motion.div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-          initial={{ opacity: 0 }}
-          animate={loaded ? { opacity: 1 } : {}}
-          transition={{ duration: 0.6, delay: 1.4 }}
-        >
-          <span className="text-white/25 text-[10px] tracking-widest uppercase">Scroll</span>
-          <div className="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center pt-1.5">
-            <div className="w-1 h-1.5 bg-red-400/60 rounded-full animate-scroll-dot" />
-          </div>
-        </motion.div>
       </section>
 
       {/* ── STATS BAR ── */}
@@ -175,13 +164,13 @@ function StorySection() {
             <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-red-900/20 rounded-full blur-2xl pointer-events-none" />
             <StaggerReveal className="relative flex flex-col gap-5" stagger={0.1} y={20} duration={0.55}>
               {[
-                { icon: "🛡️", text: "Every account manually verified before listing" },
-                { icon: "⚡", text: "Delivery within 5 minutes of payment" },
-                { icon: "🤝", text: "Post-sale support — we don't ghost you" },
-                { icon: "🚫", text: "Zero tolerance for stolen or hacked accounts" },
+                { Icon: ShieldCheck, text: "Every account manually verified before listing" },
+                { Icon: Zap, text: "Delivery within 5 minutes of payment" },
+                { Icon: Handshake, text: "Post-sale support — we don't ghost you" },
+                { Icon: ShieldX, text: "Zero tolerance for stolen or hacked accounts" },
               ].map((item, i) => (
                 <div key={i} className="flex items-center gap-4">
-                  <span className="text-2xl w-10 shrink-0">{item.icon}</span>
+                  <item.Icon size={26} strokeWidth={1.7} className="w-10 shrink-0 text-red-400" aria-hidden="true" />
                   <span className="text-white/70 text-sm leading-snug">{item.text}</span>
                 </div>
               ))}

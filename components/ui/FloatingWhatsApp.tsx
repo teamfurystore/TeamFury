@@ -1,23 +1,28 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { MessageCircle, X } from "lucide-react";
 import { SITE_CONFIG } from "@/utils/config";
 
 export default function FloatingWhatsApp() {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
   // Show button after 2s, auto-show tooltip after 4s once
   useEffect(() => {
+    if (pathname?.startsWith("/admin")) return;
     const t1 = setTimeout(() => setVisible(true), 2000);
     const t2 = setTimeout(() => {
       if (!dismissed) setTooltipOpen(true);
     }, 4000);
     const t3 = setTimeout(() => setTooltipOpen(false), 8000);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-  }, [dismissed]);
+  }, [dismissed, pathname]);
+
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
     <div
@@ -30,12 +35,13 @@ export default function FloatingWhatsApp() {
         <div className="relative bg-[#1a1a1a] border border-white/10 rounded-2xl px-4 py-3 max-w-55 shadow-xl animate-scale-in">
           <button
             onClick={() => { setTooltipOpen(false); setDismissed(true); }}
+            aria-label="Dismiss help prompt"
             className="absolute -top-2 -right-2 w-5 h-5 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
           >
-            <X size={10} />
+            <X size={10} aria-hidden="true" />
           </button>
           <p className="text-xs text-white/80 leading-relaxed">
-            💬 <span className="font-bold text-white">Need help choosing?</span><br />
+            <MessageCircle size={14} className="inline mr-1 text-emerald-400" aria-hidden="true" /><span className="font-bold text-white">Need help choosing?</span><br />
             Chat with us on WhatsApp — instant replies!
           </p>
           {/* Arrow */}
@@ -52,7 +58,7 @@ export default function FloatingWhatsApp() {
         className="group relative w-14 h-14 bg-green-500 hover:bg-green-400 rounded-full flex items-center justify-center shadow-lg shadow-green-500/30 hover:shadow-green-400/50 transition-all hover:scale-110 active:scale-95"
         aria-label="Chat on WhatsApp"
       >
-        <MessageCircle size={26} className="text-white" />
+        <MessageCircle size={26} className="text-white" aria-hidden="true" />
         {/* Ping ring */}
         <span className="absolute inset-0 rounded-full bg-green-400 animate-ping opacity-30" />
       </a>

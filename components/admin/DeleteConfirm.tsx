@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Trash2 } from "lucide-react";
 
 interface Props {
   title?: string;
@@ -34,8 +35,8 @@ export default function DeleteConfirm({
 
         {/* Icon + text */}
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-red-500/10 border border-red-500/15 flex items-center justify-center shrink-0 text-base">
-            🗑️
+          <div className="w-9 h-9 rounded-lg bg-red-500/10 border border-red-500/15 flex items-center justify-center shrink-0">
+            <Trash2 size={16} className="text-red-400" aria-hidden="true" />
           </div>
           <div className="pt-0.5">
             <p className="text-sm font-semibold text-white leading-snug">{title}</p>

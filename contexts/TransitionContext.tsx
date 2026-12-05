@@ -24,6 +24,10 @@ export const TRANSITION_ROUTES: string[] = [
   "/contact",
   "/cart",
   "/vp",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/support",
   // "/admin",  ← uncomment to enable on admin routes
 ];
 
@@ -46,6 +50,10 @@ const ROUTE_LABELS: Record<string, string> = {
   "/cart": "LOADOUT",
   "/admin": "COMMAND",
   "/vp": "TREASURE",
+  "/login": "AUTHENTICATE",
+  "/signup": "ENLIST / REGISTER",
+  "/forgot-password": "PASSWORD RECOVERY",
+  "/support": "SUPPORT HQ",
 };
 
 export function getRouteLabel(path: string): string {

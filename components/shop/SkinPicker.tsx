@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Check, Search, X, ChevronDown } from "lucide-react";
+import { Check, Search, Swords, X, ChevronDown } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -77,7 +77,7 @@ function SkinCard({
       {/* Selected checkmark */}
       {selected && (
         <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-red-500 flex items-center justify-center z-10">
-          <Check size={11} className="text-white" strokeWidth={3} />
+          <Check size={11} className="text-white" strokeWidth={3} aria-hidden="true" />
         </span>
       )}
 
@@ -91,7 +91,7 @@ function SkinCard({
             loading="lazy"
           />
         ) : (
-          <span className="text-2xl opacity-20">🔫</span>
+          <Swords size={24} className="text-white/25" aria-label="Skin image unavailable" />
         )}
       </div>
 
@@ -195,10 +195,12 @@ export default function SkinPicker({
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
+            aria-label={expanded ? "Collapse skin picker" : "Expand skin picker"}
             className="text-white/30 hover:text-white/70 transition-colors"
           >
             <ChevronDown
               size={16}
+              aria-hidden="true"
               className="transition-transform duration-200"
               style={{ transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}
             />
@@ -221,9 +223,10 @@ export default function SkinPicker({
                 <button
                   type="button"
                   onClick={() => handleToggle(skin)}
+                  aria-label={`Remove ${skin.displayName} skin`}
                   className="text-white/30 hover:text-white/80 transition-colors"
                 >
-                  <X size={10} />
+                  <X size={10} aria-hidden="true" />
                 </button>
               </span>
             );
@@ -237,7 +240,7 @@ export default function SkinPicker({
 
           {/* Search */}
           <div className="relative">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" aria-hidden="true" />
             <input
               type="text"
               value={query}
@@ -249,9 +252,10 @@ export default function SkinPicker({
               <button
                 type="button"
                 onClick={() => setQuery("")}
+                aria-label="Clear skin search"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70"
               >
-                <X size={12} />
+                <X size={12} aria-hidden="true" />
               </button>
             )}
           </div>

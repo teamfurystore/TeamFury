@@ -1,6 +1,8 @@
 // ── VP Store configuration ────────────────────────────────────────────────────
 // Single source of truth for all VP store data and copy.
 
+import { CreditCard, Crown, Gem, LockKeyhole, MapPin, Ticket, Zap, type LucideIcon } from "lucide-react";
+
 export interface VPPackage {
     id: string;
     vp: number;
@@ -10,7 +12,7 @@ export interface VPPackage {
     badge?: string;
     badgeColor?: "red" | "amber" | "purple";
     highlight?: boolean;
-    icon: string;
+    Icon: LucideIcon;
 }
 
 export const VP_PACKAGES: VPPackage[] = [
@@ -22,21 +24,21 @@ export const VP_PACKAGES: VPPackage[] = [
         price: 750,
         badge: "SPECIAL OFFER",
         badgeColor: "amber",
-        icon: "🎫",
+        Icon: Ticket,
     },
     {
         id: "vp-475",
         vp: 475,
         label: "Valorant Points",
         price: 350,
-        icon: "💠",
+        Icon: Gem,
     },
     {
         id: "vp-1000",
         vp: 1000,
         label: "Valorant Points",
         price: 750,
-        icon: "💠",
+        Icon: Gem,
     },
     {
         id: "vp-2050",
@@ -46,21 +48,21 @@ export const VP_PACKAGES: VPPackage[] = [
         badge: "MOST POPULAR",
         badgeColor: "red",
         highlight: true,
-        icon: "💎",
+        Icon: Gem,
     },
     {
         id: "vp-3650",
         vp: 3650,
         label: "Valorant Points",
         price: 2550,
-        icon: "💎",
+        Icon: Gem,
     },
     {
         id: "vp-5350",
         vp: 5350,
         label: "Valorant Points",
         price: 3500,
-        icon: "👑",
+        Icon: Crown,
     },
     {
         id: "vp-10700",
@@ -69,7 +71,7 @@ export const VP_PACKAGES: VPPackage[] = [
         price: 6900,
         badge: "BEST VALUE",
         badgeColor: "purple",
-        icon: "👑",
+        Icon: Crown,
     },
 ];
 
@@ -81,10 +83,10 @@ export const STORE_CONFIG = {
     whatsapp: "+91 8511037477",
     liveCount: 1005,
     trustBadges: [
-        { icon: "⚡", label: "Instant Delivery" },
-        { icon: "🔒", label: "Secure Payment" },
-        { icon: "🇵🇭", label: "Philippines ID Only" },
-        { icon: "💳", label: "UPI / Card" },
+        { Icon: Zap, label: "Instant Delivery" },
+        { Icon: LockKeyhole, label: "Secure Payment" },
+        { Icon: MapPin, label: "Philippines ID Only" },
+        { Icon: CreditCard, label: "UPI / Card" },
     ],
     paymentMethods: ["UPI", "CARD", "BANK TRANSFER "],
     steps: [

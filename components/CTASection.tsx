@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
+import { Check } from "lucide-react";
 import { SITE_CONFIG, TRUST_BADGES } from "@/utils/config";
 import SplitText from "@/components/ui/SplitText";
 import ScrollReveal from "@/components/ui/ScrollReveal";
@@ -77,7 +78,7 @@ export default function CTASection() {
           <div className="flex flex-wrap justify-center gap-6 text-white/35 text-xs">
             {TRUST_BADGES.map((b) => (
               <span key={b} className="flex items-center gap-1.5">
-                <span className="text-green-400 text-sm">✓</span> {b}
+                <Check size={15} className="text-green-400" aria-hidden="true" /> {b}
               </span>
             ))}
           </div>

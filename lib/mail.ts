@@ -1,0 +1,446 @@
+import "server-only";
+
+import nodemailer from "nodemailer";
+import { Resend } from "resend";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+
+/**
+ * ============================================================================
+ * TEAM FURY — PROFESSIONAL TRANSACTIONAL EMAIL ENGINE
+ * ============================================================================
+ * Supports both:
+ *  1. Resend (via RESEND_API_KEY)
+ *  2. SMTP / Nodemailer (via SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_SECURE)
+ *
+ * Fallback:
+ *  If no mail provider credentials exist yet, logs to console and stores in
+ *  public.email_outbox table (with sent = false) so no ticket flow ever breaks.
+ *
+ * Every sent email is recorded in public.email_outbox for audit history.
+ * ============================================================================
+ */
+
+export interface TicketEmailOptions {
+  heading: string;
+  intro: string;
+  ticketCode: string;
+  audience: "user" | "admin";
+  message?: string | null;
+  meta?: { label: string; value: string }[];
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function siteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.teamfury.store").replace(/\/$/, "");
+}
+
+export function getAdminNotifyEmail(): string | null {
+  return process.env.ADMIN_NOTIFY_EMAIL?.trim() || null;
+}
+
+export function getAdminEmails(): string[] {
+  const envList = process.env.ADMIN_EMAILS || "";
+  const list = envList
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+
+  const fallback = getAdminNotifyEmail()?.toLowerCase();
+  if (fallback && !list.includes(fallback)) {
+    list.unshift(fallback);
+  }
+
+  return list;
+}
+
+export function getEmailProviderStatus(): {
+  provider: "resend" | "smtp" | "simulated";
+  from: string;
+  configured: boolean;
+} {
+  if (process.env.RESEND_API_KEY?.trim()) {
+    return {
+      provider: "resend",
+      from: process.env.EMAIL_FROM?.trim() || "Team Fury Support <onboarding@resend.dev>",
+      configured: true,
+    };
+  }
+
+  if (process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim()) {
+    return {
+      provider: "smtp",
+      from: process.env.EMAIL_FROM?.trim() || `Team Fury Support <${process.env.SMTP_USER.trim()}>`,
+      configured: true,
+    };
+  }
+
+  return {
+    provider: "simulated",
+    from: process.env.EMAIL_FROM?.trim() || "support@teamfury.store",
+    configured: false,
+  };
+}
+
+/** Branded Team Fury dark glass email body. Inline styles keep it email-client safe. */
+export function renderTicketEmail(options: TicketEmailOptions): string {
+  const { heading, intro, ticketCode, audience, message, meta = [] } = options;
+  const link =
+    audience === "admin"
+      ? `${siteUrl()}/admin/tickets/${encodeURIComponent(ticketCode)}`
+      : `${siteUrl()}/support/tickets/${encodeURIComponent(ticketCode)}`;
+  const cta = audience === "admin" ? "Open in Admin Dashboard" : "View Ticket in Portal";
+
+  const metaRows = meta
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding:7px 0;color:#71717a;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">${escapeHtml(item.label)}</td>
+          <td style="padding:7px 0;color:#f4f4f5;font-size:13px;font-weight:500;text-align:right;">${escapeHtml(item.value)}</td>
+        </tr>`,
+    )
+    .join("");
+
+  const messageBlock = message
+    ? `<div style="margin:24px 0 0;padding:16px 20px;border-left:3px solid #ef4444;background:#18181b;border-radius:0 10px 10px 0;color:#e4e4e7;font-size:13px;line-height:1.65;white-space:pre-wrap;font-family:Inter,-apple-system,sans-serif;">${escapeHtml(message)}</div>`
+    : "";
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${escapeHtml(heading)}</title>
+  </head>
+  <body style="margin:0;padding:0;background:#09090b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;-webkit-font-smoothing:antialiased;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#09090b;padding:36px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#111113;border:1px solid #27272a;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+            
+            <!-- Brand Header -->
+            <tr>
+              <td style="padding:22px 30px;border-bottom:1px solid #27272a;background:linear-gradient(180deg, #18181b 0%, #111113 100%);">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td align="left">
+                      <span style="display:inline-block;background:#ef4444;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 10px #ef4444;"></span>
+                      <span style="color:#ffffff;font-size:15px;font-weight:900;letter-spacing:2px;text-transform:uppercase;vertical-align:middle;">TEAM FURY</span>
+                    </td>
+                    <td align="right">
+                      <span style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:20px;text-transform:uppercase;">SUPPORT</span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Main Content Area -->
+            <tr>
+              <td style="padding:32px 30px;">
+                <p style="margin:0 0 10px;color:#ef4444;font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;">CASE #${escapeHtml(ticketCode)}</p>
+                <h1 style="margin:0 0 14px;color:#ffffff;font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-0.3px;">${escapeHtml(heading)}</h1>
+                <p style="margin:0;color:#a1a1aa;font-size:14px;line-height:1.65;">${escapeHtml(intro)}</p>
+                
+                ${
+                  metaRows
+                    ? `<div style="margin-top:22px;border-top:1px solid #27272a;border-bottom:1px solid #27272a;padding:8px 0;"><table role="presentation" width="100%">${metaRows}</table></div>`
+                    : ""
+                }
+                
+                ${messageBlock}
+
+                <!-- Action CTA -->
+                <div style="margin-top:30px;">
+                  <a href="${link}" style="display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:0.5px;padding:12px 26px;border-radius:9999px;box-shadow:0 4px 14px rgba(220,38,38,0.4);text-align:center;">
+                    ${cta} &rarr;
+                  </a>
+                </div>
+
+                <p style="margin:28px 0 0;color:#52525b;font-size:12px;line-height:1.6;">
+                  You received this email because of activity on your Team Fury support ticket.
+                </p>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="padding:20px 30px;border-top:1px solid #27272a;background:#0c0c0e;color:#52525b;font-size:11px;line-height:1.5;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td align="left">
+                      &copy; ${new Date().getFullYear()} Team Fury Store. All rights reserved.
+                    </td>
+                    <td align="right">
+                      Do not reply to this email
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+/**
+ * Send an email through Resend or SMTP, with Supabase email_outbox recording and error tolerance.
+ * Never throws: mail delivery issues must never crash or block ticket workflows.
+ */
+export async function sendMail(
+  to: string,
+  subject: string,
+  html: string,
+): Promise<{ success: boolean; error?: string }> {
+  if (!to || !to.trim()) {
+    console.warn("[mail] skipped email with empty recipient:", subject);
+    return { success: false, error: "Recipient is empty" };
+  }
+
+  const cleanTo = to.trim();
+  const supabase = getSupabaseAdmin();
+  let outboxId: string | null = null;
+
+  // 1. Always record in email_outbox first
+  try {
+    const { data, error: insertError } = await supabase
+      .from("email_outbox")
+      .insert({
+        to: cleanTo,
+        subject,
+        html,
+        sent: false,
+      })
+      .select("id")
+      .single();
+
+    if (!insertError && data) {
+      outboxId = data.id;
+    } else if (insertError) {
+      console.warn("[mail] outbox insert notice:", insertError.message);
+    }
+  } catch (err) {
+    console.warn("[mail] outbox record non-fatal error:", err);
+  }
+
+  const { provider, from, configured } = getEmailProviderStatus();
+
+  // 2. Simulated delivery if no provider credentials
+  if (!configured || provider === "simulated") {
+    console.info(`[mail:simulated] Provider not configured. Queueing to outbox only.`);
+    console.info(`  To: ${cleanTo}`);
+    console.info(`  Subject: ${subject}`);
+
+    if (outboxId) {
+      await supabase
+        .from("email_outbox")
+        .update({
+          error: "No email provider configured. Add RESEND_API_KEY or SMTP credentials to .env.local to send live emails.",
+        })
+        .eq("id", outboxId);
+    }
+
+    return {
+      success: false,
+      error: "No email provider configured in .env.local (RESEND_API_KEY or SMTP)",
+    };
+  }
+
+  // 3. Live sending via Resend
+  if (provider === "resend") {
+    try {
+      const resend = new Resend(process.env.RESEND_API_KEY!.trim());
+      const res = await resend.emails.send({
+        from,
+        to: cleanTo,
+        subject,
+        html,
+      });
+
+      if (res.error) {
+        // If Resend free tier restriction (only sending to registered account email):
+        if (
+          res.error.message.includes("You can only send testing emails to your own email address") &&
+          cleanTo.toLowerCase() !== "teamfury.store@gmail.com"
+        ) {
+          console.warn(
+            `[mail:resend] Testing limitation hit for ${cleanTo}. Delivering mirrored test copy to teamfury.store@gmail.com.`,
+          );
+          const devCopy = await resend.emails.send({
+            from,
+            to: "teamfury.store@gmail.com",
+            subject: `[Client Test Copy: ${cleanTo}] ${subject}`,
+            html:
+              `<div style="background:#dc2626;color:white;padding:12px 16px;margin-bottom:16px;border-radius:8px;font-family:sans-serif;font-size:12px;line-height:1.5;"><strong>[RESEND TESTING REDIRECT]</strong> This email was dispatched to <code>${cleanTo}</code>. Until your domain (teamfury.store) DNS records are verified in Resend, testing emails are mirrored to your registered address (teamfury.store@gmail.com).</div>` +
+              html,
+          });
+
+          if (!devCopy.error) {
+            console.info(`[mail:resend] Test copy delivered to teamfury.store@gmail.com (id: ${devCopy.data?.id})`);
+            if (outboxId) {
+              await supabase
+                .from("email_outbox")
+                .update({
+                  sent: true,
+                  sent_at: new Date().toISOString(),
+                  error: `Delivered to teamfury.store@gmail.com (Resend testing redirect for: ${cleanTo})`,
+                })
+                .eq("id", outboxId);
+            }
+            return { success: true };
+          }
+        }
+
+        throw new Error(res.error.message);
+      }
+
+      console.info(`[mail:resend] Delivered successfully to ${cleanTo} (id: ${res.data?.id})`);
+
+      if (outboxId) {
+        await supabase
+          .from("email_outbox")
+          .update({
+            sent: true,
+            sent_at: new Date().toISOString(),
+            error: null,
+          })
+          .eq("id", outboxId);
+      }
+
+      return { success: true };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(`[mail:resend] Send failure:`, msg);
+
+      if (outboxId) {
+        await supabase
+          .from("email_outbox")
+          .update({
+            sent: false,
+            error: `Resend error: ${msg}`,
+          })
+          .eq("id", outboxId);
+      }
+
+      return { success: false, error: msg };
+    }
+  }
+
+  // 4. Live sending via SMTP / Nodemailer
+  if (provider === "smtp") {
+    try {
+      const port = Number(process.env.SMTP_PORT) || 587;
+      const secure = process.env.SMTP_SECURE === "true" || port === 465;
+
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST!.trim(),
+        port,
+        secure,
+        auth: {
+          user: process.env.SMTP_USER!.trim(),
+          pass: process.env.SMTP_PASS?.trim() || "",
+        },
+      });
+
+      await transporter.sendMail({
+        from,
+        to: cleanTo,
+        subject,
+        html,
+      });
+
+      console.info(`[mail:smtp] Delivered successfully to ${cleanTo}`);
+
+      if (outboxId) {
+        await supabase
+          .from("email_outbox")
+          .update({
+            sent: true,
+            sent_at: new Date().toISOString(),
+            error: null,
+          })
+          .eq("id", outboxId);
+      }
+
+      return { success: true };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(`[mail:smtp] Send failure:`, msg);
+
+      if (outboxId) {
+        await supabase
+          .from("email_outbox")
+          .update({
+            sent: false,
+            error: `SMTP error: ${msg}`,
+          })
+          .eq("id", outboxId);
+      }
+
+      return { success: false, error: msg };
+    }
+  }
+
+  return { success: false, error: "Unknown provider" };
+}
+
+/**
+ * Quick self-test helper for admins to verify email connectivity
+ */
+export async function testMailConnection(targetEmail: string): Promise<{
+  success: boolean;
+  provider: string;
+  message: string;
+}> {
+  const { provider, from, configured } = getEmailProviderStatus();
+
+  if (!configured) {
+    return {
+      success: false,
+      provider: "none",
+      message:
+        "No email service configured. Please provide RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS in your environment.",
+    };
+  }
+
+  const testSubject = `[Team Fury] Test Email Verification - ${new Date().toLocaleTimeString()}`;
+  const testHtml = renderTicketEmail({
+    heading: "Mail System Connection Test",
+    intro: `This is a test notification confirming that your ${provider.toUpperCase()} email provider is configured and sending successfully from ${from}.`,
+    ticketCode: "TEST-0000",
+    audience: "admin",
+    meta: [
+      { label: "Provider", value: provider.toUpperCase() },
+      { label: "Sender", value: from },
+      { label: "Recipient", value: targetEmail },
+      { label: "Timestamp", value: new Date().toISOString() },
+    ],
+  });
+
+  const res = await sendMail(targetEmail, testSubject, testHtml);
+
+  if (res.success) {
+    return {
+      success: true,
+      provider,
+      message: `Test email successfully dispatched to ${targetEmail} via ${provider.toUpperCase()}.`,
+    };
+  }
+
+  return {
+    success: false,
+    provider,
+    message: `Delivery failed: ${res.error || "Unknown error"}`,
+  };
+}

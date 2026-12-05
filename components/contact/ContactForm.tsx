@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CONTACT_FORM_SUBJECTS } from "@/utils/contact";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { submitContact, resetSubmit } from "@/features/contacts/contactsSlice";
+import { CircleCheck } from "lucide-react";
 
 export default function ContactForm() {
   const dispatch = useAppDispatch();
@@ -35,7 +36,7 @@ export default function ContactForm() {
   if (submitSuccess) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-green-500/30 bg-green-600/10 p-12 text-center">
-        <span className="text-5xl">✅</span>
+        <CircleCheck size={48} className="text-green-400" aria-label="Message sent" />
         <h3 className="text-xl font-extrabold">Message Sent!</h3>
         <p className="text-white/50 text-sm">
           We&apos;ll get back to you shortly. For faster help, ping us on WhatsApp.

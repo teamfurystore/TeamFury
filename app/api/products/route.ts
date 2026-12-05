@@ -10,9 +10,14 @@ function getAuthedClient(req: Request) {
   const token = extractToken(req.headers.get("cookie"));
   if (!token) return null;
 
+  const key =
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    key,
     { global: { headers: { Authorization: `Bearer ${token}` } } }
   );
 }

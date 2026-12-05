@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
+import { Gamepad2, Handshake, MessageCircle, ShieldCheck, ShieldX, Star, Trophy, Zap } from "lucide-react";
 import { ABOUT_WHY, ABOUT_FOOTER_NOTE } from "@/utils/about";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import StaggerReveal from "@/components/ui/StaggerReveal";
@@ -16,7 +17,12 @@ function WhyCard({ item, index }: { item: typeof ABOUT_WHY[0]; index: number }) 
       {/* Hover glow */}
       <div className="absolute inset-0 bg-linear-to-br from-red-600/0 to-red-900/0 group-hover:from-red-600/8 group-hover:to-red-900/5 transition-all duration-500 pointer-events-none rounded-2xl" />
       <div className="relative flex flex-col gap-3">
-        <span className="text-3xl group-hover:scale-110 transition-transform duration-300 inline-block">{item.emoji}</span>
+        <item.Icon
+          size={30}
+          strokeWidth={1.7}
+          className="text-red-400 group-hover:scale-110 transition-transform duration-300"
+          aria-hidden="true"
+        />
         <h3 className="font-bold text-white text-base group-hover:text-red-400 transition-colors duration-300">{item.title}</h3>
         <p className="text-white/50 text-sm leading-relaxed">{item.desc}</p>
       </div>
@@ -87,9 +93,14 @@ function ManifestoSection() {
 }
 
 const MARQUEE_ITEMS = [
-  "⚡ Instant Delivery", "🛡️ 100% Verified", "🤝 Post-Sale Support",
-  "🚫 Anti-Scam", "🎮 1500+ Accounts", "⭐ 4.9 Rating",
-  "💬 24/7 Support", "🏆 Trusted by Gamers",
+  { Icon: Zap, label: "Instant Delivery" },
+  { Icon: ShieldCheck, label: "100% Verified" },
+  { Icon: Handshake, label: "Post-Sale Support" },
+  { Icon: ShieldX, label: "Anti-Scam" },
+  { Icon: Gamepad2, label: "1500+ Accounts" },
+  { Icon: Star, label: "4.9 Rating" },
+  { Icon: MessageCircle, label: "24/7 Support" },
+  { Icon: Trophy, label: "Trusted by Gamers" },
 ];
 
 export default function AboutWhySection() {
@@ -98,9 +109,10 @@ export default function AboutWhySection() {
       {/* GSAP marquee — speeds up on scroll */}
       <div className="py-4 border-y border-red-900/20 bg-red-950/5">
         <GsapMarquee speed={22}>
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
-            <span key={i} className="text-xs font-semibold text-red-500/40 uppercase tracking-widest shrink-0">
-              {item}
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(({ Icon, label }, i) => (
+            <span key={i} className="flex items-center gap-2 text-xs font-semibold text-red-500/40 uppercase tracking-widest shrink-0">
+              <Icon size={14} strokeWidth={1.7} aria-hidden="true" />
+              {label}
             </span>
           ))}
         </GsapMarquee>

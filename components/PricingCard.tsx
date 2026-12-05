@@ -1,7 +1,8 @@
 import { SITE_CONFIG } from "@/utils/config";
+import { Check, type LucideIcon } from "lucide-react";
 
 interface PricingCardProps {
-  emoji: string;
+  Icon: LucideIcon;
   tier: string;
   subtitle: string;
   price: string;
@@ -11,7 +12,7 @@ interface PricingCardProps {
 }
 
 export default function PricingCard({
-  emoji,
+  Icon,
   tier,
   subtitle,
   price,
@@ -32,7 +33,7 @@ export default function PricingCard({
           {badge}
         </span>
       )}
-      <div className="text-3xl">{emoji}</div>
+      <div className="text-red-400"><Icon size={30} aria-hidden="true" /></div>
       <div>
         <h3 className="text-lg font-bold">{tier}</h3>
         <p className="text-white/40 text-xs tracking-widest uppercase mt-0.5">
@@ -43,7 +44,7 @@ export default function PricingCard({
       <ul className="flex flex-col gap-2 flex-1">
         {features.map((f) => (
           <li key={f} className="flex items-center gap-2 text-sm text-white/70">
-            <span className="text-red-500">✓</span> {f}
+            <Check size={16} className="text-red-500 shrink-0" aria-hidden="true" /> {f}
           </li>
         ))}
       </ul>

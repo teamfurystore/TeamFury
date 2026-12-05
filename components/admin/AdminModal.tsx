@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { X } from "lucide-react";
 
 interface Props {
   title: string;
@@ -34,10 +35,10 @@ export default function AdminModal({ title, onClose, children, size = "md" }: Pr
           <h2 className="text-sm font-semibold text-white">{title}</h2>
           <button
             onClick={onClose}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/8 transition-colors text-lg leading-none"
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/8 transition-colors"
             aria-label="Close"
           >
-            ×
+            <X size={15} aria-hidden="true" />
           </button>
         </div>
 

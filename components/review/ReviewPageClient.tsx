@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { BadgeCheck, Handshake, ShieldCheck, Star, Trophy, Zap } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchPublicReviews } from "@/features/reviews/reviewsSlice";
 import ReviewStats from "@/components/review/ReviewStats";
@@ -13,12 +14,12 @@ import GsapMarquee from "@/components/ui/GsapMarquee";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
 
 const MARQUEE_ITEMS = [
-  "⭐ 4.9 Average Rating",
-  "✅ 1500+ Verified Reviews",
-  "⚡ Instant Delivery",
-  "🛡️ 100% Verified Accounts",
-  "🤝 Post-Sale Support",
-  "🏆 Trusted by Gamers",
+  { Icon: Star, label: "4.9 Average Rating" },
+  { Icon: BadgeCheck, label: "1500+ Verified Reviews" },
+  { Icon: Zap, label: "Instant Delivery" },
+  { Icon: ShieldCheck, label: "100% Verified Accounts" },
+  { Icon: Handshake, label: "Post-Sale Support" },
+  { Icon: Trophy, label: "Trusted by Gamers" },
 ];
 
 export default function ReviewPageClient() {
@@ -63,9 +64,10 @@ export default function ReviewPageClient() {
       {/* ── MARQUEE ── */}
       <div className="py-4 border-y border-red-900/20 bg-red-950/5">
         <GsapMarquee speed={24}>
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
-            <span key={i} className="text-xs font-semibold text-red-500/40 uppercase tracking-widest shrink-0">
-              {item}
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(({ Icon, label }, i) => (
+            <span key={i} className="flex items-center gap-2 text-xs font-semibold text-red-500/40 uppercase tracking-widest shrink-0">
+              <Icon size={14} strokeWidth={1.7} aria-hidden="true" />
+              {label}
             </span>
           ))}
         </GsapMarquee>

@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Trash2, ShoppingBag, MessageCircle, AlertTriangle, RefreshCw, Plus, Minus } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BadgeCheck, Gamepad2, Gem, LockKeyhole, MessageCircle, Minus, Palette, Plus, RefreshCw, ShoppingBag, Sword, Trash2, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useCart } from "@/contexts/CartContext";
 import { RANK_COLORS } from "@/utils/products";
 import { ROUTE_SHOP_PRODUCTS } from "@/utils/routes";
 import { STORE_CONFIG, buildWhatsAppMessage } from "@/utils/vpStore";
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import { FURY_VALORANT } from "@/utils/config";
+import { useUser } from "@clerk/nextjs";
 
 // ── Availability check ────────────────────────────────────────────────────────
 
@@ -32,6 +32,7 @@ async function checkAvailability(ids: string[]): Promise<ValidityMap> {
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function CartClient() {
+  const { isSignedIn } = useUser();
   const { items, removeFromCart, clearCart, totalPrice, totalItems,
     vpItems, addVPItem, removeVPItem, removeAllVPItem, clearVPCart,
     vpTotalItems, vpTotalPrice, vpTotalVP } = useCart();
@@ -39,6 +40,8 @@ export default function CartClient() {
   const [validity, setValidity] = useState<ValidityMap>({});
   const [checking, setChecking] = useState(false);
   const [riotId, setRiotId] = useState("");
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
 
   // Check availability whenever cart items change
   useEffect(() => {
@@ -59,47 +62,34 @@ export default function CartClient() {
   const hasVP = vpItems.length > 0;
   const riotIdValid = riotId.trim().includes("#") && riotId.trim().length > 3;
 
-  // Checkout is ready when:
-  // - not still checking availability
-  // - no unavailable account items
-  // - at least one item exists
-  // - if VP items present, Riot ID must be filled
-  const canCheckout =
-    !checking &&
-    !hasUnavailable &&
-    (hasAccounts || hasVP) &&
-    (!hasVP || riotIdValid);
-
   function removeUnavailable() {
     unavailableIds.forEach((id) => removeFromCart(id));
   }
 
-  function buildCombinedWhatsAppMessage() {
-    let msg = "Hi TEAM FURY! I want to place the following order:\n\n";
-
-    if (hasAccounts) {
-      msg += "🎮 *Valorant Accounts:*\n";
-      items.forEach((item, i) => {
-        msg += `${i + 1}. ${item.title}\n`;
-        msg += `   • Rank: ${item.current_rank} (Peak: ${item.peak_rank})\n`;
-        msg += `   • Skins: ${item.skins} | Knives: ${item.knives}\n`;
-        msg += `   • Price: ₹${item.discounted_price.toLocaleString("en-IN")}\n`;
-        msg += `   • URL: ${FURY_VALORANT}/shop/${item.slug}\n\n`;
-      });
-      msg += `Accounts subtotal: ₹${totalPrice.toLocaleString("en-IN")} (${totalItems} account${totalItems > 1 ? "s" : ""})\n\n`;
+  async function checkoutAccounts() {
+    setCheckoutError("");
+    if (!isSignedIn) {
+      window.location.assign("/login?redirect_url=/cart");
+      return;
     }
-
-    if (hasVP) {
-      msg += "💎 *Valorant Points:*\n";
-      msg += `🎮 Riot ID: ${riotId.trim()}\n`;
-      vpItems.forEach((item) => {
-        msg += `  • ${item.pkg.vp.toLocaleString()} ${item.pkg.label} × ${item.qty} = ₹${(item.pkg.price * item.qty).toLocaleString("en-IN")}\n`;
+    setCheckoutLoading(true);
+    try {
+      const response = await fetch("/api/checkout/youpi", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ productIds: items.map((item) => item.id) }),
       });
-      msg += `VP subtotal: ₹${vpTotalPrice.toLocaleString("en-IN")} (${vpTotalVP.toLocaleString()} VP)\n\n`;
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not start UPI checkout.");
+      window.location.assign(data.checkoutUrl);
+    } catch (error) {
+      setCheckoutError(error instanceof Error ? error.message : "Could not start UPI checkout.");
+      setCheckoutLoading(false);
     }
+  }
 
-    msg += `💰 *Grand Total: ₹${(totalPrice + vpTotalPrice).toLocaleString("en-IN")}*\n\n`;
-    msg += "Please confirm availability and send payment details. Thank you!";
+  function buildVPWhatsAppMessage() {
+    const msg = `Hi TEAM FURY! I want to order Valorant Points:\n\n🎮 Riot ID: ${riotId.trim()}\n${vpItems.map((item) => `• ${item.pkg.vp.toLocaleString()} ${item.pkg.label} × ${item.qty} = ₹${(item.pkg.price * item.qty).toLocaleString("en-IN")}`).join("\n")}\n\nVP subtotal: ₹${vpTotalPrice.toLocaleString("en-IN")} (${vpTotalVP.toLocaleString()} VP)\n\nPlease confirm availability and send payment details. Thank you!`;
     return encodeURIComponent(msg);
   }
 
@@ -191,7 +181,7 @@ export default function CartClient() {
         <div className="lg:col-span-2 flex flex-col gap-3">
           {items.length > 0 && (
             <p className="text-xs font-semibold text-white/40 uppercase tracking-widest mb-1">
-              🎮 Valorant Accounts
+              <Gamepad2 size={14} className="inline mr-1.5 -mt-0.5" aria-hidden="true" />Valorant Accounts
             </p>
           )}
           <AnimatePresence initial={false}>
@@ -229,7 +219,7 @@ export default function CartClient() {
                       <img src={item.image} alt={item.title}
                         className="w-full h-full object-cover" loading="lazy" />
                     ) : (
-                      <span className="text-3xl opacity-15">🎮</span>
+                      <Gamepad2 size={30} className="text-white/20" aria-label="Account image unavailable" />
                     )}
                     {item.badge && (
                       <span className="absolute top-1.5 left-1.5 bg-red-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">
@@ -256,8 +246,8 @@ export default function CartClient() {
                       <span className={`font-bold ${RANK_COLORS[item.peak_rank]}`}>{item.peak_rank}</span>
                     </div>
                     <div className="flex gap-3 text-xs text-white/40">
-                      <span>🎨 {item.skins} skins</span>
-                      {item.knives > 0 && <span>🔪 {item.knives} knives</span>}
+                      <span className="flex items-center gap-1"><Palette size={12} aria-hidden="true" />{item.skins} skins</span>
+                      {item.knives > 0 && <span className="flex items-center gap-1"><Sword size={12} aria-hidden="true" />{item.knives} knives</span>}
                       <span>Lv.{item.level}</span>
                     </div>
                   </div>
@@ -285,7 +275,7 @@ export default function CartClient() {
             <div className="flex flex-col gap-3 mt-4">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-white/40 uppercase tracking-widest">
-                  💎 Valorant Points
+                  <Gem size={14} className="inline mr-1.5 -mt-0.5" aria-hidden="true" />Valorant Points
                 </p>
               </div>
 
@@ -298,7 +288,7 @@ export default function CartClient() {
                     className="bg-white/4 border border-white/8 rounded-2xl p-4 flex gap-4 hover:border-white/15 transition-colors"
                   >
                     <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/15 flex items-center justify-center shrink-0 text-2xl">
-                      {item.pkg.icon}
+                      <item.pkg.Icon size={18} className="text-red-400" aria-hidden="true" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm text-white">
@@ -314,18 +304,18 @@ export default function CartClient() {
                         ₹{(item.pkg.price * item.qty).toLocaleString("en-IN")}
                       </p>
                       <div className="flex items-center gap-1.5">
-                        <button onClick={() => removeVPItem(item.pkg.id)}
+                        <button onClick={() => removeVPItem(item.pkg.id)} aria-label={`Remove one ${item.pkg.label} package`}
                           className="w-7 h-7 rounded-full border border-white/10 hover:border-red-500/30 flex items-center justify-center text-white/35 hover:text-red-400 transition-all">
-                          <Minus size={11} />
+                          <Minus size={11} aria-hidden="true" />
                         </button>
                         <span className="text-sm font-bold text-white w-5 text-center">{item.qty}</span>
-                        <button onClick={() => addVPItem(item.pkg)}
+                        <button onClick={() => addVPItem(item.pkg)} aria-label={`Add one ${item.pkg.label} package`}
                           className="w-7 h-7 rounded-full border border-white/10 hover:border-emerald-500/30 flex items-center justify-center text-white/35 hover:text-emerald-400 transition-all">
-                          <Plus size={11} />
+                          <Plus size={11} aria-hidden="true" />
                         </button>
-                        <button onClick={() => removeAllVPItem(item.pkg.id)}
+                        <button onClick={() => removeAllVPItem(item.pkg.id)} aria-label={`Remove all ${item.pkg.label} packages`}
                           className="w-7 h-7 rounded-full border border-white/8 hover:border-red-500/30 flex items-center justify-center text-white/25 hover:text-red-400 transition-all ml-1">
-                          <Trash2 size={11} />
+                          <Trash2 size={11} aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -386,49 +376,35 @@ export default function CartClient() {
 
               <div className="flex flex-col gap-2 mb-5">
                 {[
-                  { icon: "⚡", text: "Instant Delivery" },
-                  { icon: "🔒", text: "100% Secure" },
-                  { icon: "✅", text: "Verified Accounts" },
+                  { Icon: Zap, text: "Instant Delivery" },
+                  { Icon: LockKeyhole, text: "100% Secure" },
+                  { Icon: BadgeCheck, text: "Verified Accounts" },
                 ].map((b) => (
                   <div key={b.text} className="flex items-center gap-2 text-xs text-white/40">
-                    <span>{b.icon}</span> {b.text}
+                    <b.Icon size={14} className="text-red-400" aria-hidden="true" /> {b.text}
                   </div>
                 ))}
               </div>
 
               <div className="flex flex-col gap-3">
-                {checking ? (
-                  <button disabled className="w-full flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white/25 font-bold py-3.5 rounded-full cursor-not-allowed text-sm">
-                    <RefreshCw size={14} className="animate-spin" />
-                    Checking availability…
-                  </button>
-                ) : hasUnavailable ? (
-                  <div className="flex flex-col gap-2">
-                    <button disabled className="w-full flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white/25 font-bold py-3.5 rounded-full cursor-not-allowed text-sm">
-                      <AlertTriangle size={14} className="text-amber-400" />
-                      Checkout unavailable
-                    </button>
-                    <p className="text-xs text-amber-400/80 text-center leading-relaxed">
-                      Remove unavailable accounts above to continue.
-                    </p>
-                  </div>
-                ) : hasVP && !riotIdValid ? (
-                  <button disabled className="w-full flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white/25 font-bold py-3.5 rounded-full cursor-not-allowed text-sm">
-                    <MessageCircle size={14} />
-                    Enter Riot ID to checkout
-                  </button>
-                ) : (
-                  <a
-                    href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${buildCombinedWhatsAppMessage()}`}
-                    target="_blank" rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-full transition-all hover:scale-105 active:scale-95 text-sm"
-                  >
-                    <MessageCircle size={15} /> Checkout via WhatsApp
-                  </a>
-                )}
+                {hasAccounts && <button type="button" onClick={checkoutAccounts} disabled={checkoutLoading || checking || hasUnavailable}
+                  className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-wait text-white font-bold py-3.5 rounded-full transition-all text-sm">
+                  {checking ? <RefreshCw size={14} className="animate-spin" /> : <LockKeyhole size={15} />}
+                  {checking ? "Checking account availability…" : checkoutLoading ? "Opening secure UPI checkout…" : "Pay for Accounts with UPI"}
+                </button>}
+                {hasUnavailable && <p className="text-xs text-amber-400/80 text-center leading-relaxed">Remove unavailable accounts above before checkout.</p>}
+                {hasVP && !riotIdValid && <button disabled className="w-full flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white/25 font-bold py-3.5 rounded-full cursor-not-allowed text-sm"><MessageCircle size={14} />Enter Riot ID to order VP</button>}
+                {hasVP && riotIdValid && <a
+                  href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${buildVPWhatsAppMessage()}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-full transition-all text-sm">
+                  <MessageCircle size={15} /> Order VP on WhatsApp
+                </a>}
+
+                {checkoutError && <p role="alert" className="text-xs text-red-300 text-center">{checkoutError}</p>}
 
                 <p className="text-xs text-white/30 text-center leading-relaxed">
-                  You&apos;ll be redirected to WhatsApp with your order details.
+                  {hasAccounts && hasVP ? "Accounts use secure UPI checkout. VP orders continue through WhatsApp." : hasAccounts ? "Sign in is required. Payment is confirmed after bank statement reconciliation." : "You'll be redirected to WhatsApp with your VP order details."}
                 </p>
               </div>
             </div>

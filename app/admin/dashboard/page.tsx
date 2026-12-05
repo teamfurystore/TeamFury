@@ -1,54 +1,86 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import AdminNavTabs, { type AdminTabId } from "@/components/admin/AdminNavTabs";
 import ContactsTab from "@/components/admin/ContactsTab";
 import ReviewsTab from "@/components/admin/ReviewsTab";
 import ProductsTab from "@/components/admin/ProductsTab";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
 
-const TABS = [
-  { id: "products", label: "Products", icon: "🎮", desc: "Account listings" },
-  { id: "reviews", label: "Reviews", icon: "⭐", desc: "Customer reviews" },
-  { id: "contacts", label: "Contacts", icon: "📬", desc: "Form submissions" },
+const TAB_METADATA: Record<
+  "products" | "reviews" | "contacts",
+  { title: string; subtitle: string }
+> = {
+  products: {
+    title: "Products Management",
+    subtitle: "Manage account listings, pricing, and skin inventories.",
+  },
+  reviews: {
+    title: "Customer Reviews",
+    subtitle: "Moderate customer testimonials, ratings, and feedback visibility.",
+  },
+  contacts: {
+    title: "Contact Messages",
+    subtitle: "Review incoming customer inquiries and form submissions.",
+  },
+};
 
-] as const;
+function DashboardContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const paramTab = searchParams.get("tab") as "products" | "reviews" | "contacts" | null;
+  const [active, setActive] = useState<"products" | "reviews" | "contacts">("products");
 
-type TabId = (typeof TABS)[number]["id"];
+  useEffect(() => {
+    if (paramTab && ["products", "reviews", "contacts"].includes(paramTab)) {
+      setActive(paramTab);
+    }
+  }, [paramTab]);
 
-export default function DashboardPage() {
-  const [active, setActive] = useState<TabId>("products");
+  function handleTabChange(tab: AdminTabId) {
+    if (tab === "products" || tab === "reviews" || tab === "contacts") {
+      setActive(tab);
+      router.replace(`/admin/dashboard?tab=${tab}`, { scroll: false });
+    }
+  }
+
+  const meta = TAB_METADATA[active];
 
   return (
-    <div>
-      {/* Page title */}
-      <div className="mb-6">
-        <h1 className="text-lg font-semibold text-white">Dashboard</h1>
-        <p className="text-sm text-white/40 mt-0.5">Manage your store from one place</p>
-      </div>
+    <div className="space-y-6">
+      {/* Navigation tabs matching Support Tickets */}
+      <AdminNavTabs active={active} onTabChange={handleTabChange} />
 
-      {/* Tab navigation */}
-      <div className="flex gap-1 mb-6 border-b border-white/8 pb-0">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActive(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors relative -mb-px ${active === tab.id
-              ? "text-white bg-white/6 border border-b-[#0f0f0f] border-white/10"
-              : "text-white/45 hover:text-white/70 hover:bg-white/4"
-              }`}
-          >
-            <span className="text-base leading-none">{tab.icon}</span>
-            {tab.label}
-          </button>
-        ))}
+      {/* Header matching Support Tickets */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/10">
+        <div>
+          <p className="text-red-500 text-xs font-bold tracking-[0.35em] uppercase mb-2">
+            ADMIN PORTAL
+          </p>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-white">
+            {meta.title}
+          </h1>
+          <p className="text-white/60 text-sm mt-1">
+            {meta.subtitle}
+          </p>
+        </div>
       </div>
 
       {/* Tab content */}
       <ErrorBoundary variant="inline">
-        {active === "contacts" && <ContactsTab />}
-        {active === "reviews" && <ReviewsTab />}
         {active === "products" && <ProductsTab />}
+        {active === "reviews" && <ReviewsTab />}
+        {active === "contacts" && <ContactsTab />}
       </ErrorBoundary>
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="h-48 animate-pulse bg-white/5 rounded-2xl" />}>
+      <DashboardContent />
+    </Suspense>
   );
 }

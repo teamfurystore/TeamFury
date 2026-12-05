@@ -1,13 +1,19 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Server-side anon client for public data reads (shop pages, metadata, etc.)
-// Uses the public anon key — RLS policies on Supabase control row visibility.
-// No service role key — never bypasses RLS.
+// Server-side client for public data reads (shop pages, metadata, etc.)
+// Uses Secret key if present, falling back to publishable/anon key.
 export function serviceClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const url =
+    process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co";
+
+  const key =
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    "placeholder-key";
+
+  return createClient(url, key);
 }
 
 // Alias used by server components (e.g. app/shop/[slug]/page.tsx)

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShoppingCart, Shield, Zap, CheckCircle, ArrowLeft, Check, X, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+import { ShoppingCart, Shield, Zap, CheckCircle, ArrowLeft, Check, X, ChevronLeft, ChevronRight, Gamepad2, Link as LinkIcon, MessageCircle, Swords } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { RANK_COLORS } from "@/utils/products";
 import { FURY_VALORANT } from "@/utils/config";
@@ -49,9 +49,10 @@ function SkinLightbox({
         {/* Close */}
         <button
           onClick={onClose}
+          aria-label="Close skin preview"
           className="absolute -top-2 -right-2 w-8 h-8 rounded-full z-20 bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/60 hover:text-white transition-colors"
         >
-          <X size={14} />
+          <X size={14} aria-hidden="true" />
         </button>
 
         {/* Image */}
@@ -71,7 +72,7 @@ function SkinLightbox({
                 className="w-full max-h-56 object-contain"
               />
             ) : (
-              <span className="text-6xl opacity-20">🔫</span>
+              <Swords size={56} className="text-white/25" aria-label="Skin image unavailable" />
             )}
           </motion.div>
         </AnimatePresence>
@@ -87,9 +88,10 @@ function SkinLightbox({
           <div className="flex items-center gap-4">
             <button
               onClick={prev}
+              aria-label="Previous skin"
               className="w-10 h-10 rounded-full bg-white/8 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={16} aria-hidden="true" />
             </button>
             {/* Dot indicators (max 10) */}
             <div className="flex gap-1.5">
@@ -97,6 +99,8 @@ function SkinLightbox({
                 <button
                   key={i}
                   onClick={() => setIdx(i)}
+                  aria-label={`View skin ${i + 1}`}
+                  aria-current={i === idx ? "true" : undefined}
                   className={`w-1.5 h-1.5 rounded-full transition-all ${i === idx ? "bg-red-500 w-3" : "bg-white/20 hover:bg-white/40"
                     }`}
                 />
@@ -107,9 +111,10 @@ function SkinLightbox({
             </div>
             <button
               onClick={next}
+              aria-label="Next skin"
               className="w-10 h-10 rounded-full bg-white/8 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -152,7 +157,7 @@ function SkinsSection({ skins }: { skins: DbProductItem[] }) {
                   loading="lazy"
                 />
               ) : (
-                <span className="text-lg opacity-15">🔫</span>
+                <Swords size={18} className="text-white/20" aria-label="Skin image unavailable" />
               )}
             </div>
             <p className="text-[10px] text-white/55 leading-snug line-clamp-2 group-hover:text-white/80 transition-colors">
@@ -231,7 +236,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                 decoding="async"
               />
             ) : (
-              <span className="text-9xl opacity-8">🎮</span>
+              <Gamepad2 size={96} className="text-white/10" aria-label="Account image unavailable" />
             )}
             <div className="absolute top-4 left-4 flex gap-2">
               {product.badge && (
@@ -266,7 +271,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 text-sm mb-3 transition-colors"
                 >
-                  🔗 View Profile Details
+                  <LinkIcon size={15} aria-hidden="true" /> View Profile Details
                 </Link>
               )}
               <p className="text-white/55 text-sm leading-relaxed">{product.description}</p>

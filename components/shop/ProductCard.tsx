@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShoppingCart, Eye, Check } from "lucide-react";
+import { Check, Gamepad2, Palette, ShoppingCart, Sword, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { RANK_COLORS } from "@/utils/products";
 import { type DbProduct } from "@/features/products/productsSlice";
@@ -46,7 +46,7 @@ export default function ProductCard({ product }: Props) {
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
-              <span className="text-5xl opacity-15">🎮</span>
+              <Gamepad2 size={48} className="text-white/20" aria-label="Account image unavailable" />
             </div>
           )}
 
@@ -58,7 +58,7 @@ export default function ProductCard({ product }: Props) {
             )}
             {product.instant_delivery && (
               <span className="bg-emerald-600/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
-                ⚡ Instant
+                <Zap size={12} className="inline mr-1" aria-hidden="true" /> Instant
               </span>
             )}
           </div>
@@ -82,8 +82,8 @@ export default function ProductCard({ product }: Props) {
           </div>
 
           <div className="flex gap-3 text-xs text-white/45">
-            <span>🎨 {product.skins} skins</span>
-            {product.knives > 0 && <span>🔪 {product.knives} knives</span>}
+            <span className="flex items-center gap-1"><Palette size={13} aria-hidden="true" /> {product.skins} skins</span>
+            {product.knives > 0 && <span className="flex items-center gap-1"><Sword size={13} aria-hidden="true" /> {product.knives} knives</span>}
             <span>Lv.{product.level}</span>
           </div>
 

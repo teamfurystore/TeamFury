@@ -1,3 +1,12 @@
+import {
+    Crown,
+    Gamepad2,
+    LockKeyhole,
+    Trophy,
+    WalletCards,
+    Zap,
+} from "lucide-react";
+
 export const FURY_VALORANT =
     process.env.NEXT_PUBLIC_FURY_API_BASE_URL || "https://teamfury.store";
 
@@ -27,12 +36,13 @@ export const NAV_LINKS = [
     { label: "Shop", href: "/shop" },
     { label: "VP", href: "/vp" },
     { label: "Review", href: "/review" },
+    { label: "Support", href: "/support" },
     { label: "Contact Us", href: "/contact" },
 ];
 
 export const PRICING_TIERS = [
     {
-        emoji: "🎮",
+        Icon: Gamepad2,
         tier: "Basic Collection",
         subtitle: "GREAT STARTER ACCOUNTS",
         price: "₹1,099 – ₹4,999",
@@ -46,7 +56,7 @@ export const PRICING_TIERS = [
         highlight: false,
     },
     {
-        emoji: "💎",
+        Icon: WalletCards,
         tier: "Premium Collection",
         subtitle: "MOST POPULAR CHOICE",
         price: "₹6,999 – ₹19,999",
@@ -60,7 +70,7 @@ export const PRICING_TIERS = [
         highlight: true,
     },
     {
-        emoji: "👑",
+        Icon: Crown,
         tier: "Elite Collection",
         subtitle: "ULTIMATE ACCOUNTS",
         price: "₹20,999+",
@@ -77,22 +87,22 @@ export const PRICING_TIERS = [
 
 export const WHY_CHOOSE = [
     {
-        icon: "⚡",
+        Icon: Zap,
         title: "Instant Delivery",
         desc: "Get your account within 5 minutes of payment",
     },
     {
-        icon: "🔒",
+        Icon: LockKeyhole,
         title: "100% Secure",
         desc: "All accounts are verified and safe to use",
     },
     {
-        icon: "💰",
+        Icon: WalletCards,
         title: "Best Prices",
         desc: "Competitive pricing with regular discounts",
     },
     {
-        icon: "🏆",
+        Icon: Trophy,
         title: "Premium Quality",
         desc: "Hand-picked accounts with valuable items",
     },

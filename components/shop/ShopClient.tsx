@@ -7,7 +7,7 @@ import { type Rank } from "@/utils/products";
 import ProductCard from "./ProductCard";
 import StaggerReveal from "@/components/ui/StaggerReveal";
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import { Loader2, Search, X } from "lucide-react";
+import { Loader2, Search, TriangleAlert, X } from "lucide-react";
 
 const RANK_OPTIONS: Rank[] = [
   "Iron", "Bronze", "Silver", "Gold", "Platinum",
@@ -99,9 +99,10 @@ export default function ShopClient() {
               {query && (
                 <button
                   onClick={() => setQuery("")}
+                  aria-label="Clear product search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70 transition-colors"
                 >
-                  <X size={12} />
+                  <X size={12} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -130,7 +131,7 @@ export default function ShopClient() {
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3 text-center">
-            <p className="text-4xl">⚠️</p>
+            <TriangleAlert size={40} className="text-amber-400" aria-label="Unable to load products" />
             <p className="text-white/60 text-sm">{error}</p>
             <button
               onClick={() => dispatch(fetchShopProducts())}
@@ -141,7 +142,7 @@ export default function ShopClient() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20 text-white/30">
-            <p className="text-4xl mb-3">🔍</p>
+            <Search size={40} className="mx-auto mb-3 text-white/30" aria-label="No matching accounts" />
             <p className="mb-3">
               {list.length === 0
                 ? "No accounts available right now."

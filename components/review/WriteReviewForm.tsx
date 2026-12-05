@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { PartyPopper, Star } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { submitReview, resetSubmit } from "@/features/reviews/reviewsSlice";
 
@@ -44,7 +44,7 @@ export default function WriteReviewForm() {
   if (submitSuccess) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 bg-green-600/10 border border-green-500/30 rounded-2xl p-10 text-center">
-        <span className="text-5xl">🎉</span>
+        <PartyPopper size={48} className="text-yellow-400" aria-label="Review submitted" />
         <h3 className="text-xl font-extrabold">Thank You!</h3>
         <p className="text-white/50 text-sm leading-relaxed">
           Your review has been submitted and will appear after our team approves it.
@@ -67,8 +67,10 @@ export default function WriteReviewForm() {
             <button key={s} type="button"
               onClick={() => { setRating(s); setRatingError(false); }}
               onMouseEnter={() => setHover(s)} onMouseLeave={() => setHover(0)}
+              aria-label={`Rate ${s} star${s === 1 ? "" : "s"}`}
+              aria-pressed={rating === s}
               className="transition-transform hover:scale-110">
-              <Star size={24} className={s <= (hover || rating) ? "fill-yellow-400 text-yellow-400" : "text-white/20"} />
+              <Star size={24} aria-hidden="true" className={s <= (hover || rating) ? "fill-yellow-400 text-yellow-400" : "text-white/20"} />
             </button>
           ))}
         </div>

@@ -1,5 +1,6 @@
+import { BarChart3, Handshake, MessageCircle, ShieldCheck, ShieldX } from "lucide-react";
+
 export const ABOUT_HERO = {
-  emoji: "🔥",
   name: "TEAM FURY",
   heading: "About Us – TEAM FURY",
   description: [
@@ -19,27 +20,27 @@ export const ABOUT_STATS = [
 
 export const ABOUT_WHY = [
   {
-    emoji: "🛡",
+    Icon: ShieldCheck,
     title: "Verified & Safe Accounts",
     desc: "All accounts sold through TEAM FURY are legitimately acquired, with full consent of the original owners. We strictly oppose stolen, hacked, or grey-market listings.",
   },
   {
-    emoji: "🤝",
+    Icon: Handshake,
     title: "We Take Responsibility",
     desc: "We don't disappear after the sale. Our team provides active post-sale support, helps with disputes, and assists in case of lockouts — because your trust means everything.",
   },
   {
-    emoji: "🚫",
+    Icon: ShieldX,
     title: "Anti-Scam Policy",
     desc: "We've created TEAM FURY to combat the rise of scams in the gaming market. Every account is manually checked, and we work only with verified sources.",
   },
   {
-    emoji: "💬",
+    Icon: MessageCircle,
     title: "Real Support, Real People",
     desc: "Our support team is available via WhatsApp and Discord, providing fast and reliable help whenever you need it. You're not just buying an account — you're joining a trusted network.",
   },
   {
-    emoji: "📈",
+    Icon: BarChart3,
     title: "Proven Track Record",
     desc: "With 1500+ successful sales and satisfied players, we've built a reputation on results, not promises. Our reviews speak for themselves.",
   },

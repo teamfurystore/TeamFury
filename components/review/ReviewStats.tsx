@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Star } from "lucide-react";
+import { BadgeCheck, LockKeyhole, Star, Zap } from "lucide-react";
 import { motion, useInView } from "motion/react";
 import { useAppSelector } from "@/store/hooks";
 import { selectReviewStats } from "@/features/reviews/reviewsSlice";
@@ -131,12 +131,12 @@ export default function ReviewStats() {
       {/* ── Trust badges ── */}
       <StaggerReveal className="flex flex-col gap-3 shrink-0" stagger={0.1} y={12} duration={0.5}>
         {[
-          { icon: "✅", label: "Verified Purchases" },
-          { icon: "🔒", label: "Anti-Scam Guarantee" },
-          { icon: "⚡", label: "Instant Delivery" },
+          { Icon: BadgeCheck, label: "Verified Purchases" },
+          { Icon: LockKeyhole, label: "Anti-Scam Guarantee" },
+          { Icon: Zap, label: "Instant Delivery" },
         ].map((t) => (
           <div key={t.label} className="flex items-center gap-2 text-sm text-white/55">
-            <span>{t.icon}</span>
+            <t.Icon size={16} className="text-red-400" aria-hidden="true" />
             {t.label}
           </div>
         ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
-import { X, Search, Check, Loader2 } from "lucide-react";
+import { X, Search, Check, Loader2, Swords } from "lucide-react";
 import { toast } from "sonner";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -61,7 +61,7 @@ const SkinCard = ({
     >
       {selected && (
         <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-red-500 flex items-center justify-center z-10">
-          <Check size={9} className="text-white" strokeWidth={3} />
+          <Check size={9} className="text-white" strokeWidth={3} aria-hidden="true" />
         </span>
       )}
       <div className="w-full aspect-2/1 rounded-lg overflow-hidden bg-black/20 flex items-center justify-center">
@@ -74,7 +74,7 @@ const SkinCard = ({
             decoding="async"
           />
         ) : (
-          <span className="text-xl opacity-15">🔫</span>
+          <Swords size={20} className="text-white/20" aria-label="Skin image unavailable" />
         )}
       </div>
       <p className="text-[11px] font-medium text-white/75 leading-snug line-clamp-2">
@@ -263,9 +263,10 @@ export default function SkinPickerPopup({ productId, productName, onClose }: Pro
             )}
             <button
               onClick={onClose}
+              aria-label="Close skin picker"
               className="w-7 h-7 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/8 transition-colors"
             >
-              <X size={15} />
+              <X size={15} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -273,7 +274,7 @@ export default function SkinPickerPopup({ productId, productName, onClose }: Pro
         {/* ── Filters ── */}
         <div className="px-5 py-3 border-b border-white/8 flex flex-col sm:flex-row gap-3 shrink-0">
           <div className="relative flex-1">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" aria-hidden="true" />
             <input
               type="text"
               value={query}
@@ -284,9 +285,10 @@ export default function SkinPickerPopup({ productId, productName, onClose }: Pro
             {query && (
               <button
                 onClick={() => setQuery("")}
+                aria-label="Clear skin search"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70"
               >
-                <X size={12} />
+                <X size={12} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -320,7 +322,7 @@ export default function SkinPickerPopup({ productId, productName, onClose }: Pro
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center py-20 gap-2 text-white/25">
-            <span className="text-3xl">🔍</span>
+            <Search size={32} aria-hidden="true" />
             <p className="text-sm">No skins found</p>
           </div>
         ) : (
@@ -355,9 +357,10 @@ export default function SkinPickerPopup({ productId, productName, onClose }: Pro
                   <button
                     type="button"
                     onClick={() => setDraft((prev) => prev.filter((x) => x.uuid !== s.uuid))}
+                    aria-label={`Remove ${s.displayName} skin`}
                     className="text-white/30 hover:text-white/70 ml-0.5"
                   >
-                    <X size={9} />
+                    <X size={9} aria-hidden="true" />
                   </button>
                 </span>
               ))

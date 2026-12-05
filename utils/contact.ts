@@ -1,12 +1,15 @@
+import { Gamepad2, Mail, MessageCircle, UsersRound } from "lucide-react";
+import { InstagramIcon } from "@/components/icons/InstagramIcon";
+
 export const CONTACT_HERO = {
-  emoji: "📬",
+  Icon: Mail,
   heading: "Contact Us",
   subheading: "We're here to help — reach out anytime",
 };
 
 export const CONTACT_CHANNELS = [
   {
-    emoji: "💬",
+    Icon: MessageCircle,
     title: "WhatsApp",
     desc: "Fastest response — usually within minutes",
     label: "Chat on WhatsApp",
@@ -14,7 +17,7 @@ export const CONTACT_CHANNELS = [
     highlight: true,
   },
   {
-    emoji: "🎮",
+    Icon: Gamepad2,
     title: "Discord",
     desc: "Join our community server for support & updates",
     label: "Join Discord",
@@ -22,7 +25,7 @@ export const CONTACT_CHANNELS = [
     highlight: false,
   },
   {
-    emoji: "📸",
+    Icon: InstagramIcon,
     title: "Instagram",
     desc: "Follow us for the latest drops and offers",
     label: "Follow on Instagram",
@@ -30,7 +33,7 @@ export const CONTACT_CHANNELS = [
     highlight: false,
   },
   {
-    emoji: "👥",
+    Icon: UsersRound,
     title: "WhatsApp Community",
     desc: "Join our group for exclusive deals and announcements",
     label: "Join Community",

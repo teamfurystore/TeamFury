@@ -60,7 +60,7 @@ export default function ContactPageClient() {
                     : "bg-white/4 border-white/8 hover:border-white/20"
                 }`}
               >
-                <span className="text-2xl shrink-0">{ch.emoji}</span>
+                <ch.Icon size={24} strokeWidth={1.7} className={`shrink-0 ${ch.highlight ? "text-emerald-400" : "text-red-400"}`} aria-hidden="true" />
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm text-white">{ch.title}</p>
                   <p className="text-white/40 text-xs truncate mt-0.5">{ch.desc}</p>

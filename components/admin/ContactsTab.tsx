@@ -7,7 +7,7 @@ import { fetchAdminContacts, deleteContact, type Contact } from "@/features/cont
 import AdminTable from "./AdminTable";
 import AdminModal from "./AdminModal";
 import DeleteConfirm from "./DeleteConfirm";
-import { Search, X } from "lucide-react";
+import { RefreshCw, Search, X } from "lucide-react";
 
 export default function ContactsTab() {
   const dispatch = useAppDispatch();
@@ -71,18 +71,17 @@ export default function ContactsTab() {
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-white">Contact Submissions</p>
-            <p className="text-xs text-white/40 mt-0.5">
+            <span className="text-xs text-white/50 font-medium">
               {listLoading ? "Loading…" : `${displayed.length}${displayed.length !== list.length ? ` of ${list.length}` : ""} message${list.length !== 1 ? "s" : ""}`}
-            </p>
+            </span>
           </div>
           <Btn variant="ghost" onClick={() => dispatch(fetchAdminContacts())} disabled={listLoading}>
-            {listLoading ? "Refreshing…" : "↻ Refresh"}
+            {listLoading ? "Refreshing…" : <span className="inline-flex items-center gap-1.5"><RefreshCw size={13} aria-hidden="true" />Refresh</span>}
           </Btn>
         </div>
         {/* Search */}
         <div className="relative max-w-sm">
-          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
+          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" aria-hidden="true" />
           <input
             type="text"
             value={query}
@@ -91,8 +90,8 @@ export default function ContactsTab() {
             className="w-full bg-white/5 border border-white/10 rounded-xl pl-8 pr-8 py-2 text-xs text-white placeholder-white/25 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 transition-all"
           />
           {query && (
-            <button onClick={() => setQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70 transition-colors">
-              <X size={12} />
+            <button onClick={() => setQuery("")} aria-label="Clear contact search" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70 transition-colors">
+              <X size={12} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -175,15 +174,15 @@ function Btn({
   variant?: "ghost" | "primary" | "danger";
 }) {
   const styles = {
-    ghost: "text-white/50 hover:text-white border border-white/10 hover:border-white/20 hover:bg-white/5",
-    primary: "text-white bg-white/10 hover:bg-white/15 border border-white/10",
+    ghost: "text-white/60 hover:text-white border border-white/10 hover:border-white/20 hover:bg-white/5",
+    primary: "text-white bg-red-600 hover:bg-red-500 font-semibold shadow-sm border border-red-500/30",
     danger: "text-red-400 hover:text-red-300 border border-red-500/15 hover:border-red-500/30 hover:bg-red-500/5",
   };
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${styles[variant]}`}
+      className={`text-xs font-medium px-3.5 py-2 rounded-xl transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${styles[variant]}`}
     >
       {children}
     </button>

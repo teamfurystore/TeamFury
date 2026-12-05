@@ -38,9 +38,14 @@ export function extractToken(cookieHeader: string | null): string | null {
  */
 export function dbClient(req: Request) {
     const token = extractToken(req.headers.get("cookie"));
+    const key =
+        process.env.SUPABASE_SECRET_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
     return createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        key,
         token ? { global: { headers: { Authorization: `Bearer ${token}` } } } : {}
     );
 }
@@ -61,6 +66,16 @@ export async function requireAdmin(req: Request): Promise<{ ok: boolean }> {
 
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError || !userData.user) return { ok: false };
+
+    const userEmail = userData.user.email?.toLowerCase();
+    const adminEmails = (process.env.ADMIN_EMAILS ?? "")
+        .split(",")
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean);
+
+    if (userEmail && adminEmails.includes(userEmail)) {
+        return { ok: true };
+    }
 
     const { data: profile, error: profileError } = await supabase
         .from("profiles")

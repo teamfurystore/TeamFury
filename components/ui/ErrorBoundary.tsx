@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, ReactNode } from "react";
+import { TriangleAlert } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -70,8 +71,8 @@ function PageFallback({ error, reset }: { error: Error; reset: () => void }) {
 
       <div className="relative w-full max-w-md text-center flex flex-col items-center gap-6">
         {/* Icon */}
-        <div className="w-20 h-20 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-4xl">
-          ⚠️
+        <div className="w-20 h-20 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
+          <TriangleAlert size={36} className="text-red-400" aria-label="Unexpected error" />
         </div>
 
         {/* Heading */}
@@ -122,7 +123,7 @@ function PageFallback({ error, reset }: { error: Error; reset: () => void }) {
 function InlineFallback({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="w-full rounded-2xl border border-red-500/20 bg-red-500/5 px-6 py-8 flex flex-col items-center gap-4 text-center">
-      <span className="text-3xl">⚠️</span>
+      <TriangleAlert size={30} className="text-red-400" aria-label="Failed to load section" />
       <div>
         <p className="font-bold text-white text-sm mb-1">Failed to load this section</p>
         <p className="text-white/40 text-xs leading-relaxed">

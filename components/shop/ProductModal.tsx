@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { X, ShoppingCart, Shield, Zap, CheckCircle, Check } from "lucide-react";
+import { X, ShoppingCart, Shield, Zap, CheckCircle, Check, Gamepad2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { RANK_COLORS } from "@/utils/products";
 import { type DbProduct } from "@/features/products/productsSlice";
@@ -47,9 +47,10 @@ export default function ProductModal({ product, onClose }: Props) {
         {/* Close */}
         <button
           onClick={onClose}
+          aria-label="Close product preview"
           className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-white/8 hover:bg-white/15 transition-colors"
         >
-          <X size={14} />
+          <X size={14} aria-hidden="true" />
         </button>
 
         {/* Hero */}
@@ -63,7 +64,7 @@ export default function ProductModal({ product, onClose }: Props) {
               decoding="async"
             />
           ) : (
-            <span className="text-8xl opacity-10">🎮</span>
+            <Gamepad2 size={72} className="text-white/15" aria-label="Account image unavailable" />
           )}
           <div className="absolute top-4 left-4 flex gap-2">
             {product.badge && (

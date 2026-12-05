@@ -35,9 +35,12 @@ export default function WhyChooseSection() {
           >
             {/* top accent line */}
             <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-red-500/0 to-transparent group-hover:via-red-500/50 transition-all duration-500" />
-            <span className="text-4xl group-hover:scale-110 transition-transform duration-300 inline-block">
-              {item.icon}
-            </span>
+            <item.Icon
+              size={36}
+              strokeWidth={1.7}
+              className="text-red-400 group-hover:scale-110 transition-transform duration-300"
+              aria-hidden="true"
+            />
             <h4 className="font-bold text-sm text-white group-hover:text-red-400 transition-colors duration-300">
               {item.title}
             </h4>

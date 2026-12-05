@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Star } from "lucide-react";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import StaggerReveal from "@/components/ui/StaggerReveal";
 
@@ -51,11 +52,11 @@ export default function StatsBar() {
 
         {/* Average Rating — live */}
         <div className="flex flex-col items-center gap-1.5">
-          <span className="text-3xl md:text-4xl font-extrabold text-white tabular-nums">
+          <span className="flex items-center gap-2 text-3xl md:text-4xl font-extrabold text-white tabular-nums">
+            <Star size={28} className="fill-yellow-400 text-yellow-400" aria-hidden="true" />
             <AnimatedCounter
               key={`rating-${rating}`}
               to={rating}
-              prefix="⭐ "
               decimals={1}
               duration={1.8}
             />

@@ -136,18 +136,6 @@ export default function HeroHomePage() {
         </motion.div>
       </div>
 
-      {/* Scroll cue */}
-      <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-        initial={{ opacity: 0 }}
-        animate={loaded ? { opacity: 1 } : {}}
-        transition={{ duration: 0.6, delay: 1.8 }}
-      >
-        <span className="text-white/25 text-[10px] tracking-widest uppercase">Scroll</span>
-        <div className="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center pt-1.5">
-          <div className="w-1 h-1.5 bg-red-400/60 rounded-full animate-scroll-dot" />
-        </div>
-      </motion.div>
     </section>
   );
 }

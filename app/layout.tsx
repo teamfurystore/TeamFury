@@ -11,6 +11,9 @@ import CursorGlow from "@/components/ui/CursorGlow";
 import TabTitleManager from "@/components/ui/TabTitleManager";
 import ReduxProvider from "@/store/ReduxProvider";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
+import { Toaster } from "sonner";
+import { ClerkProvider } from "@clerk/nextjs";
+import { clerkAppearance } from "@/utils/clerkTheme";
 
 const geist = Geist({
   variable: "--font-geist",
@@ -85,37 +88,51 @@ export const metadata: Metadata = {
   },
 };
 
+const publishableKey =
+  process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ||
+  "pk_test_placeholder_key_for_build_only";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${geist.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#0d0d0d] text-white">
-        <CartProvider>
-          <ReduxProvider>
-            {/* TransitionProvider must wrap everything that uses useTransition */}
-            <TransitionProvider>
-              <ErrorBoundary variant="page">
+    <ClerkProvider
+      publishableKey={publishableKey}
+      appearance={clerkAppearance}
+      signInUrl="/login"
+      signUpUrl="/signup"
+      signInFallbackRedirectUrl="/"
+      signUpFallbackRedirectUrl="/"
+    >
+      <html lang="en-IN" className={`${geist.variable} h-full antialiased`}>
+        <body className="min-h-full flex flex-col bg-[#0d0d0d] text-white">
+          <CartProvider>
+            <ReduxProvider>
+              {/* TransitionProvider must wrap everything that uses useTransition */}
+              <TransitionProvider>
+                <ErrorBoundary variant="page">
 
-                {/* Overlay renders on top of everything — fixed position */}
-                <PageTransition />
+                  {/* Overlay renders on top of everything — fixed position */}
+                  <PageTransition />
 
-                <CursorGlow />
-                <TabTitleManager />
-                <Navbar />
+                  <CursorGlow />
+                  <TabTitleManager />
+                  <Toaster theme="dark" richColors closeButton position="top-right" />
+                  <Navbar />
 
-                <main className="flex-1">
-                  <ErrorBoundary variant="page">
-                    {children}
-                  </ErrorBoundary>
-                </main>
+                  <main className="flex-1">
+                    <ErrorBoundary variant="page">
+                      {children}
+                    </ErrorBoundary>
+                  </main>
 
-                <Footer />
-                <FloatingWhatsApp />
+                  <Footer />
+                  <FloatingWhatsApp />
 
-              </ErrorBoundary>
-            </TransitionProvider>
-          </ReduxProvider>
-        </CartProvider>
-      </body>
-    </html>
+                </ErrorBoundary>
+              </TransitionProvider>
+            </ReduxProvider>
+          </CartProvider>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

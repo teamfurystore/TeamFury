@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
+import { usePathname } from "next/navigation";
 import { motion, useInView } from "motion/react";
 import { useAccountsAvailable } from "@/hooks/useAccountsAvailable";
 import { SITE_CONFIG, NAV_LINKS } from "@/utils/config";
@@ -72,9 +73,12 @@ function AnimatedLink({
 }
 
 export default function Footer() {
+  const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const accountsAvailable = useAccountsAvailable();
+
+  if (pathname?.startsWith("/admin")) return null;
 
   const stats = SITE_CONFIG.stats.map((s) =>
     s.label.includes("Accounts Available")
@@ -99,12 +103,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
 
           {/* Brand */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0, ease }}
-            className="lg:col-span-2 flex flex-col gap-4"
-          >
+          <div className="lg:col-span-2 flex flex-col gap-4">
             <div>
               <p className="text-red-500 font-extrabold tracking-[0.25em] text-base">
                 {SITE_CONFIG.name}
@@ -148,15 +147,10 @@ export default function Footer() {
                 </a>
               ))}
             </div>
-          </motion.div>
+          </div>
 
           {/* Quick links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1, ease }}
-            className="flex flex-col gap-4"
-          >
+          <div className="flex flex-col gap-4">
             <p className="text-white/60 text-xs font-semibold tracking-[0.15em] uppercase">
               Quick Links
             </p>
@@ -167,15 +161,10 @@ export default function Footer() {
                 </AnimatedLink>
               ))}
             </div>
-          </motion.div>
+          </div>
 
           {/* Legal + Contact */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.18, ease }}
-            className="flex flex-col gap-4"
-          >
+          <div className="flex flex-col gap-4">
             <p className="text-white/60 text-xs font-semibold tracking-[0.15em] uppercase">
               Legal
             </p>
@@ -198,32 +187,21 @@ export default function Footer() {
                 teamfury.store@gmail.com
               </a>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* ── Divider ── */}
-        <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={inView ? { scaleX: 1, opacity: 1 } : {}}
-          transition={{ duration: 0.8, delay: 0.25, ease }}
-          style={{ originX: 0 }}
-          className="h-px bg-linear-to-r from-red-500/30 via-white/8 to-transparent mb-6"
-        />
+        <div className="h-px bg-linear-to-r from-red-500/30 via-white/8 to-transparent mb-6" />
 
         {/* ── Bottom bar ── */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.6, delay: 0.35 }}
-          className="flex flex-col sm:flex-row items-center justify-between gap-3"
-        >
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-white/20 text-xs">
             © {new Date().getFullYear()} TEAM FURY. All rights reserved.
           </p>
           <p className="text-white/15 text-[10px] text-center sm:text-right leading-relaxed">
             Not affiliated with Riot Games or any official game publishers.
           </p>
-        </motion.div>
+        </div>
       </div>
     </footer>
   );
