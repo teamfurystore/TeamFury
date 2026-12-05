@@ -209,25 +209,32 @@ async function generateLlmReply(
     const endpoint = groqKey
       ? "https://api.groq.com/openai/v1/chat/completions"
       : "https://api.openai.com/v1/chat/completions";
-    const model = groqKey ? "llama-3.3-70b-versatile" : "gpt-4o-mini";
+    const model = groqKey
+      ? process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-20b"
+      : "gpt-4o-mini";
 
     try {
+      const payload: Record<string, unknown> = {
+        model,
+        temperature: 0.5,
+        max_tokens: groqKey ? 600 : 280,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...recentHistory.map((h) => ({ role: h.role, content: h.text })),
+          { role: "user", content: userMessage },
+        ],
+      };
+      if (groqKey && model.includes("gpt-oss")) {
+        payload.reasoning_effort = "low";
+      }
+
       const res = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${compatKey}`,
         },
-        body: JSON.stringify({
-          model,
-          temperature: 0.5,
-          max_tokens: 280,
-          messages: [
-            { role: "system", content: systemPrompt },
-            ...recentHistory.map((h) => ({ role: h.role, content: h.text })),
-            { role: "user", content: userMessage },
-          ],
-        }),
+        body: JSON.stringify(payload),
         signal: AbortSignal.timeout(8000),
       });
 
