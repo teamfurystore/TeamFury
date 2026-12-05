@@ -36,6 +36,7 @@ export default async function NewTicketPage({
         initialSubject={strParam(resolved.subject) || undefined}
         initialDescription={strParam(resolved.description) || undefined}
         initialProductName={strParam(resolved.productName) || undefined}
+        initialProductSlug={strParam(resolved.productSlug) || undefined}
         initialVpPackage={strParam(resolved.vpPackage) || undefined}
         initialRiotId={strParam(resolved.riotId) || undefined}
       />

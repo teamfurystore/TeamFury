@@ -344,6 +344,7 @@ export default function ProductDetailClient({ product, related }: Props) {
                   const params = new URLSearchParams({
                     category: "Account Purchase",
                     subcategory: "Purchase Enquiry",
+                    productSlug: product.slug,
                     productName: product.title,
                     subject: `Purchase Enquiry: ${product.title} (${product.slug})`,
                     description: `Hi Team Fury, I want to buy this Valorant account:\n• Title: ${product.title}\n• Rank: ${product.current_rank} (Peak: ${product.peak_rank})\n• Skins: ${product.skins} | Knives: ${product.knives}\n• Price: ₹${product.discounted_price.toLocaleString("en-IN")}\n• Link: ${FURY_VALORANT}/shop/${product.slug}\n\nPlease confirm availability and share payment details.`,

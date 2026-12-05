@@ -92,24 +92,26 @@ export function getEmailProviderStatus(): {
 /** Branded Team Fury dark glass email body. Inline styles keep it email-client safe. */
 export function renderTicketEmail(options: TicketEmailOptions): string {
   const { heading, intro, ticketCode, audience, message, meta = [] } = options;
+  const base = siteUrl();
+  const logoUrl = `${base}/TeamFuryLogo.png`;
   const link =
     audience === "admin"
-      ? `${siteUrl()}/admin/tickets/${encodeURIComponent(ticketCode)}`
-      : `${siteUrl()}/support/tickets/${encodeURIComponent(ticketCode)}`;
+      ? `${base}/admin/tickets/${encodeURIComponent(ticketCode)}`
+      : `${base}/support/tickets/${encodeURIComponent(ticketCode)}`;
   const cta = audience === "admin" ? "Open in Admin Dashboard" : "View Ticket in Portal";
 
   const metaRows = meta
     .map(
       (item) => `
         <tr>
-          <td style="padding:7px 0;color:#71717a;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">${escapeHtml(item.label)}</td>
-          <td style="padding:7px 0;color:#f4f4f5;font-size:13px;font-weight:500;text-align:right;">${escapeHtml(item.value)}</td>
+          <td style="padding:8px 0;color:#a1a1aa;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;border-bottom:1px solid #232329;">${escapeHtml(item.label)}</td>
+          <td style="padding:8px 0;color:#fafafa;font-size:13px;font-weight:600;text-align:right;border-bottom:1px solid #232329;">${escapeHtml(item.value)}</td>
         </tr>`,
     )
     .join("");
 
   const messageBlock = message
-    ? `<div style="margin:24px 0 0;padding:16px 20px;border-left:3px solid #ef4444;background:#18181b;border-radius:0 10px 10px 0;color:#e4e4e7;font-size:13px;line-height:1.65;white-space:pre-wrap;font-family:Inter,-apple-system,sans-serif;">${escapeHtml(message)}</div>`
+    ? `<div style="margin:22px 0 0;padding:16px 18px;border-left:3px solid #ef4444;background:#18181d;border-radius:0 12px 12px 0;color:#e4e4e7;font-size:13px;line-height:1.65;white-space:pre-wrap;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">${escapeHtml(message)}</div>`
     : "";
 
   return `<!doctype html>
@@ -119,23 +121,32 @@ export function renderTicketEmail(options: TicketEmailOptions): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(heading)}</title>
   </head>
-  <body style="margin:0;padding:0;background:#09090b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;-webkit-font-smoothing:antialiased;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#09090b;padding:36px 16px;">
+  <body style="margin:0;padding:0;background:#070709;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;-webkit-font-smoothing:antialiased;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#070709;padding:36px 14px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#111113;border:1px solid #27272a;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background:#111115;border:1px solid #27272e;border-top:4px solid #ef4444;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.65);">
             
             <!-- Brand Header -->
             <tr>
-              <td style="padding:22px 30px;border-bottom:1px solid #27272a;background:linear-gradient(180deg, #18181b 0%, #111113 100%);">
+              <td style="padding:20px 28px;border-bottom:1px solid #222229;background:#15151b;">
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                   <tr>
-                    <td align="left">
-                      <span style="display:inline-block;background:#ef4444;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 10px #ef4444;"></span>
-                      <span style="color:#ffffff;font-size:15px;font-weight:900;letter-spacing:2px;text-transform:uppercase;vertical-align:middle;">TEAM FURY</span>
+                    <td align="left" style="vertical-align:middle;">
+                      <table role="presentation" cellspacing="0" cellpadding="0">
+                        <tr>
+                          <td style="padding-right:12px;vertical-align:middle;">
+                            <img src="${logoUrl}" alt="TEAM FURY" width="38" height="38" style="display:block;width:38px;height:38px;border-radius:10px;border:1px solid rgba(239,68,68,0.35);object-fit:cover;background:#09090b;" />
+                          </td>
+                          <td style="vertical-align:middle;">
+                            <div style="color:#ffffff;font-size:15px;font-weight:900;letter-spacing:2px;text-transform:uppercase;line-height:1.1;">TEAM FURY</div>
+                            <div style="color:#71717a;font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-top:3px;">VALORANT STORE &amp; SUPPORT</div>
+                          </td>
+                        </tr>
+                      </table>
                     </td>
-                    <td align="right">
-                      <span style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:20px;text-transform:uppercase;">SUPPORT</span>
+                    <td align="right" style="vertical-align:middle;">
+                      <span style="display:inline-block;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#f87171;font-size:10px;font-weight:800;letter-spacing:1.2px;padding:5px 11px;border-radius:9999px;text-transform:uppercase;">${audience === "admin" ? "ADMIN ALERT" : "SUPPORT"}</span>
                     </td>
                   </tr>
                 </table>
@@ -144,42 +155,42 @@ export function renderTicketEmail(options: TicketEmailOptions): string {
 
             <!-- Main Content Area -->
             <tr>
-              <td style="padding:32px 30px;">
-                <p style="margin:0 0 10px;color:#ef4444;font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;">CASE #${escapeHtml(ticketCode)}</p>
-                <h1 style="margin:0 0 14px;color:#ffffff;font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-0.3px;">${escapeHtml(heading)}</h1>
-                <p style="margin:0;color:#a1a1aa;font-size:14px;line-height:1.65;">${escapeHtml(intro)}</p>
+              <td style="padding:30px 28px;">
+                <div style="display:inline-block;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.28);color:#f87171;font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;padding:4px 10px;border-radius:6px;margin-bottom:14px;">CASE #${escapeHtml(ticketCode)}</div>
+                <h1 style="margin:0 0 12px;color:#ffffff;font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-0.3px;">${escapeHtml(heading)}</h1>
+                <p style="margin:0;color:#b4b4bd;font-size:14px;line-height:1.65;">${escapeHtml(intro)}</p>
                 
                 ${
                   metaRows
-                    ? `<div style="margin-top:22px;border-top:1px solid #27272a;border-bottom:1px solid #27272a;padding:8px 0;"><table role="presentation" width="100%">${metaRows}</table></div>`
+                    ? `<div style="margin-top:22px;background:#16161c;border:1px solid #26262f;border-radius:12px;padding:8px 18px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${metaRows}</table></div>`
                     : ""
                 }
                 
                 ${messageBlock}
 
                 <!-- Action CTA -->
-                <div style="margin-top:30px;">
-                  <a href="${link}" style="display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:0.5px;padding:12px 26px;border-radius:9999px;box-shadow:0 4px 14px rgba(220,38,38,0.4);text-align:center;">
+                <div style="margin-top:28px;">
+                  <a href="${link}" style="display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:0.4px;padding:13px 28px;border-radius:9999px;box-shadow:0 6px 18px rgba(220,38,38,0.35);text-align:center;">
                     ${cta} &rarr;
                   </a>
                 </div>
 
-                <p style="margin:28px 0 0;color:#52525b;font-size:12px;line-height:1.6;">
-                  You received this email because of activity on your Team Fury support ticket.
+                <p style="margin:26px 0 0;color:#71717a;font-size:12px;line-height:1.6;">
+                  You received this notification because of activity on Team Fury Support ticket <strong style="color:#a1a1aa;">#${escapeHtml(ticketCode)}</strong>.
                 </p>
               </td>
             </tr>
 
             <!-- Footer -->
             <tr>
-              <td style="padding:20px 30px;border-top:1px solid #27272a;background:#0c0c0e;color:#52525b;font-size:11px;line-height:1.5;">
+              <td style="padding:18px 28px;border-top:1px solid #222229;background:#0c0c10;color:#71717a;font-size:11px;line-height:1.5;">
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                   <tr>
                     <td align="left">
-                      &copy; ${new Date().getFullYear()} Team Fury Store. All rights reserved.
+                      &copy; ${new Date().getFullYear()} <a href="${base}" style="color:#a1a1aa;text-decoration:none;font-weight:600;">TEAM FURY</a> · All rights reserved.
                     </td>
-                    <td align="right">
-                      Do not reply to this email
+                    <td align="right" style="color:#52525b;">
+                      Automated Support Dispatch
                     </td>
                   </tr>
                 </table>
