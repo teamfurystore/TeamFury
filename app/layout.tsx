@@ -5,7 +5,7 @@ import Navbar from "@/components/Common/Navbar";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/contexts/CartContext";
 import { TransitionProvider } from "@/contexts/TransitionContext";
-import FloatingWhatsApp from "@/components/ui/FloatingWhatsApp";
+import KayoAiWidget from "@/components/ui/KayoAiWidget";
 import PageTransition from "@/components/ui/PageTransition";
 import CursorGlow from "@/components/ui/CursorGlow";
 import TabTitleManager from "@/components/ui/TabTitleManager";
@@ -125,7 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </main>
 
                   <Footer />
-                  <FloatingWhatsApp />
+                  <KayoAiWidget />
 
                 </ErrorBoundary>
               </TransitionProvider>
