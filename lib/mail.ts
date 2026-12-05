@@ -93,7 +93,11 @@ export function getEmailProviderStatus(): {
 export function renderTicketEmail(options: TicketEmailOptions): string {
   const { heading, intro, ticketCode, audience, message, meta = [] } = options;
   const base = siteUrl();
-  const logoUrl = `${base}/TeamFuryLogo.png`;
+  const publicBase =
+    base.includes("localhost") || base.includes("127.0.0.1")
+      ? "https://www.teamfury.store"
+      : base;
+  const logoUrl = `${publicBase}/email-logo.png`;
   const link =
     audience === "admin"
       ? `${base}/admin/tickets/${encodeURIComponent(ticketCode)}`
