@@ -288,7 +288,13 @@ export default function CartClient() {
                     className="bg-white/4 border border-white/8 rounded-2xl p-4 flex gap-4 hover:border-white/15 transition-colors"
                   >
                     <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/15 flex items-center justify-center shrink-0 text-2xl">
-                      <item.pkg.Icon size={18} className="text-red-400" aria-hidden="true" />
+                      <img
+                        src="/valorant-points.png"
+                        alt="Valorant Points"
+                        width={24}
+                        height={24}
+                        className="w-6 h-6 object-contain"
+                      />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm text-white">

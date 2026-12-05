@@ -44,7 +44,13 @@ function PackageCard({ pkg }: { pkg: VPPackage }) {
             )}
             <div className="flex flex-col gap-3 p-5 flex-1">
                 <div className="flex items-center justify-between">
-                    <pkg.Icon size={30} strokeWidth={1.7} className="text-red-400" aria-hidden="true" />
+                    <img
+                        src="/valorant-points.png"
+                        alt="Valorant Points"
+                        width={32}
+                        height={32}
+                        className="w-8 h-8 object-contain"
+                    />
                     {inCart && (
                         <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
                             <Check size={9} aria-hidden="true" /> In cart
