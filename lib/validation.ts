@@ -79,18 +79,7 @@ export const ticketCreateSchema = z
     appealStatement: optionalText(5000),
   })
   .superRefine((data, ctx) => {
-    // 1. Account Purchase requirements
-    if (data.category === "Account Purchase") {
-      if (!data.orderId && !data.paymentReference) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["orderId"],
-          message: "Please provide either an Order ID or Payment Reference.",
-        });
-      }
-    }
-
-    // 2. VP Top-Up requirements
+    // 1. VP Top-Up requirements
     if (data.category === "VP Top-Up") {
       if (!data.riotId) {
         ctx.addIssue({

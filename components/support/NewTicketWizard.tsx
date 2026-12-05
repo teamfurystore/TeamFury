@@ -727,54 +727,18 @@ export function NewTicketWizard({
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-xs text-white/60 font-medium">
-                      Order ID (Optional if Payment Ref provided)
-                    </label>
-                    <input
-                      type="text"
-                      value={orderId}
-                      onChange={(e) => setOrderId(e.target.value)}
-                      placeholder="e.g. TF-ORD-92812"
-                      maxLength={120}
-                      className={inp}
-                    />
-                    {getIssue("orderId") && (
-                      <p className="text-xs text-red-400">{getIssue("orderId")}</p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-xs text-white/60 font-medium">
-                      Product Name (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={productName}
-                      onChange={(e) => setProductName(e.target.value)}
-                      placeholder="e.g. Kuronami Vandal Stacked Radiant"
-                      maxLength={180}
-                      className={inp}
-                    />
-                  </div>
-                </div>
-
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs text-white/60 font-medium">
-                    Payment Reference / UTR
+                    Product Name (Optional)
                   </label>
                   <input
                     type="text"
-                    value={paymentReference}
-                    onChange={(e) => setPaymentReference(e.target.value)}
-                    placeholder="e.g. UPI Ref / Bank Ref / Receipt number"
-                    maxLength={120}
+                    value={productName}
+                    onChange={(e) => setProductName(e.target.value)}
+                    placeholder="e.g. Kuronami Vandal Stacked Radiant"
+                    maxLength={180}
                     className={inp}
                   />
-                  {getIssue("paymentReference") && (
-                    <p className="text-xs text-red-400">{getIssue("paymentReference")}</p>
-                  )}
                 </div>
               </div>
             )}
