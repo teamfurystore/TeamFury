@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, BadgeCheck, Gamepad2, Gem, LockKeyhole, Minus, Palette, Plus, RefreshCw, ShoppingBag, Sword, Ticket, Trash2, Zap } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BadgeCheck, CheckCircle2, Gamepad2, Gem, LockKeyhole, Minus, Palette, Plus, RefreshCw, ShoppingBag, Sword, Ticket, Trash2, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useCart } from "@/contexts/CartContext";
 import { RANK_COLORS } from "@/utils/products";
@@ -39,9 +39,15 @@ export default function CartClient() {
   const [validity, setValidity] = useState<ValidityMap>({});
   const [checking, setChecking] = useState(false);
   const [riotId, setRiotId] = useState("");
-  const [region, setRegion] = useState("Philippines (AP)");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
+  const [vpOrderLoading, setVpOrderLoading] = useState(false);
+  const [vpOrderSuccess, setVpOrderSuccess] = useState<{
+    ticketCode: string;
+    riotId: string;
+    totalVP: number;
+    totalPrice: number;
+  } | null>(null);
 
   // Check availability whenever cart items change
   useEffect(() => {
@@ -88,20 +94,94 @@ export default function CartClient() {
     }
   }
 
-  function buildVPTicketHref() {
-    const vpSummary = vpItems
-      .map((item) => `• ${item.pkg.vp.toLocaleString()} ${item.pkg.label} × ${item.qty} = ₹${(item.pkg.price * item.qty).toLocaleString("en-IN")}`)
-      .join("\n");
-    const params = new URLSearchParams({
-      category: "VP Top-Up",
-      subcategory: "Top-Up Enquiry",
-      vpPackage: `${vpTotalVP.toLocaleString()} VP (₹${vpTotalPrice.toLocaleString("en-IN")})`,
-      riotId: riotId.trim(),
-      region,
-      subject: `VP Order: ${vpTotalVP.toLocaleString()} VP for ${riotId.trim()}`,
-      description: `Hi Team Fury, I want to order Valorant Points:\n\nRiot ID: ${riotId.trim()}\nRegion: ${region}\n${vpSummary}\n\nVP Subtotal: ₹${vpTotalPrice.toLocaleString("en-IN")} (${vpTotalVP.toLocaleString()} VP)\n\nPlease confirm availability and share payment details.`,
-    });
-    return `/support/new?${params.toString()}`;
+  async function placeVPOrder() {
+    setCheckoutError("");
+    if (!isSignedIn) {
+      window.location.assign("/login?redirect_url=/cart");
+      return;
+    }
+    if (!riotIdValid || vpOrderLoading) return;
+
+    setVpOrderLoading(true);
+    try {
+      const vpSummary = vpItems
+        .map((item) => `• ${item.pkg.vp.toLocaleString()} ${item.pkg.label} × ${item.qty} = ₹${(item.pkg.price * item.qty).toLocaleString("en-IN")}`)
+        .join("\n");
+      const vpPkgLabel = `${vpTotalVP.toLocaleString()} VP (₹${vpTotalPrice.toLocaleString("en-IN")})`;
+
+      const form = new FormData();
+      form.append("category", "VP Top-Up");
+      form.append("subcategory", "Top-Up Enquiry");
+      form.append("riotId", riotId.trim());
+      form.append("region", "Philippines (AP)");
+      form.append("vpPackage", vpPkgLabel);
+      form.append("subject", `VP Order: ${vpTotalVP.toLocaleString()} VP for ${riotId.trim()}`);
+      form.append(
+        "description",
+        `VP Order placed from Cart:\n\n• Riot ID: ${riotId.trim()}\n• Region: Philippines (AP)\n${vpSummary}\n\nVP Subtotal: ₹${vpTotalPrice.toLocaleString("en-IN")} (${vpTotalVP.toLocaleString()} VP)`,
+      );
+
+      const res = await fetch("/api/tickets", { method: "POST", body: form });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ticket?.code) {
+        throw new Error(data?.error || "Could not place your VP order. Please try again.");
+      }
+
+      setVpOrderSuccess({
+        ticketCode: data.ticket.code,
+        riotId: riotId.trim(),
+        totalVP: vpTotalVP,
+        totalPrice: vpTotalPrice,
+      });
+      clearVPCart();
+      setRiotId("");
+    } catch (error) {
+      setCheckoutError(error instanceof Error ? error.message : "Could not place your VP order.");
+    } finally {
+      setVpOrderLoading(false);
+    }
+  }
+
+  // ── VP Order Success state ──────────────────────────────────────────────────
+
+  if (vpOrderSuccess) {
+    return (
+      <div className="max-w-xl mx-auto px-6 py-24 text-center">
+        <div className="bg-white/5 border border-emerald-500/30 rounded-3xl p-8 sm:p-10 space-y-5">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto">
+            <CheckCircle2 size={34} className="text-emerald-400" />
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-bold tracking-[0.25em] uppercase text-emerald-400">
+              ORDER PLACED · #{vpOrderSuccess.ticketCode}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Your VP Order is Confirmed!
+            </h1>
+            <p className="text-sm text-white/65 leading-relaxed">
+              Your order for <strong className="text-white">{vpOrderSuccess.totalVP.toLocaleString()} VP</strong> (₹{vpOrderSuccess.totalPrice.toLocaleString("en-IN")}) to{" "}
+              <strong className="text-white font-mono">{vpOrderSuccess.riotId}</strong> has been placed and will be delivered in up to{" "}
+              <strong className="text-emerald-400">30 minutes</strong>.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              href={`/support/tickets/${vpOrderSuccess.ticketCode}`}
+              className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold px-6 py-3 rounded-full text-sm transition-all"
+            >
+              <Ticket size={15} /> View Order Status
+            </Link>
+            <Link
+              href="/vp"
+              onClick={() => setVpOrderSuccess(null)}
+              className="inline-flex items-center gap-2 bg-white/8 hover:bg-white/15 border border-white/15 text-white font-semibold px-6 py-3 rounded-full text-sm transition-all"
+            >
+              Back to VP Store
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   // ── Empty state ─────────────────────────────────────────────────────────────
@@ -386,20 +466,8 @@ export default function CartClient() {
                     className="w-full bg-white/5 border border-white/10 focus:border-red-500/50 focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/20 font-mono transition-colors"
                   />
                   <p className="text-[11px] text-white/30 leading-relaxed">
-                    VP will be added to this Riot account.
+                    VP will be added to this Philippines Riot account (delivery in up to 30 mins).
                   </p>
-                  <label className="text-xs text-white/50 font-medium block pt-2">
-                    Server / Region <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    value={region}
-                    onChange={(e) => setRegion(e.target.value)}
-                    className="w-full bg-[#18181c] border border-white/10 focus:border-red-500/50 focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white transition-colors"
-                  >
-                    <option value="Philippines (AP)">Philippines (AP)</option>
-                    <option value="India (AP)">India (AP)</option>
-                    <option value="Other">Other</option>
-                  </select>
                 </div>
               )}
 
@@ -423,16 +491,19 @@ export default function CartClient() {
                 </button>}
                 {hasUnavailable && <p className="text-xs text-amber-400/80 text-center leading-relaxed">Remove unavailable accounts above before checkout.</p>}
                 {hasVP && !riotIdValid && <button disabled className="w-full flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white/25 font-bold py-3.5 rounded-full cursor-not-allowed text-sm"><Ticket size={14} />Enter Riot ID to order VP</button>}
-                {hasVP && riotIdValid && <Link
-                  href={buildVPTicketHref()}
-                  className="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 hover:border-red-500/40 text-white font-bold py-3.5 rounded-full transition-all text-sm">
-                  <Ticket size={15} className="text-red-400" /> Order VP via Support Ticket
-                </Link>}
+                {hasVP && riotIdValid && <button
+                  type="button"
+                  onClick={placeVPOrder}
+                  disabled={vpOrderLoading}
+                  className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-wait text-white font-bold py-3.5 rounded-full transition-all text-sm cursor-pointer">
+                  {vpOrderLoading ? <RefreshCw size={15} className="animate-spin" /> : <Ticket size={15} />}
+                  {vpOrderLoading ? "Placing Order…" : "Order VP"}
+                </button>}
 
                 {checkoutError && <p role="alert" className="text-xs text-red-300 text-center">{checkoutError}</p>}
 
                 <p className="text-xs text-white/30 text-center leading-relaxed">
-                  {hasAccounts && hasVP ? "Accounts use secure UPI checkout. VP orders continue through our Support Ticket system." : hasAccounts ? "Sign in is required. Payment is confirmed after bank statement reconciliation." : "You'll be redirected to our Support Ticket portal with your VP order details."}
+                  {hasAccounts ? "Sign in is required." : "Delivery in up to 30 minutes after order confirmation."}
                 </p>
               </div>
             </div>
