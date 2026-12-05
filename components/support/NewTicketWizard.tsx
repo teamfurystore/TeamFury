@@ -66,6 +66,7 @@ interface NewTicketWizardProps {
   initialProductSlug?: string;
   initialVpPackage?: string;
   initialRiotId?: string;
+  initialRegion?: string;
 }
 
 export function NewTicketWizard({
@@ -77,6 +78,7 @@ export function NewTicketWizard({
   initialProductSlug,
   initialVpPackage,
   initialRiotId,
+  initialRegion,
 }: NewTicketWizardProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -97,7 +99,7 @@ export function NewTicketWizard({
   const [productName, setProductName] = useState(initialProductName ?? "");
   const [paymentReference, setPaymentReference] = useState("");
   const [riotId, setRiotId] = useState(initialRiotId ?? "");
-  const [region, setRegion] = useState("");
+  const [region, setRegion] = useState(initialRegion ?? "");
   const [vpPackage, setVpPackage] = useState(initialVpPackage ?? "");
   const [tradeReference, setTradeReference] = useState("");
   const [accountReference, setAccountReference] = useState("");

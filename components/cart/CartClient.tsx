@@ -39,6 +39,7 @@ export default function CartClient() {
   const [validity, setValidity] = useState<ValidityMap>({});
   const [checking, setChecking] = useState(false);
   const [riotId, setRiotId] = useState("");
+  const [region, setRegion] = useState("Philippines (AP)");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
 
@@ -96,8 +97,9 @@ export default function CartClient() {
       subcategory: "Top-Up Enquiry",
       vpPackage: `${vpTotalVP.toLocaleString()} VP (₹${vpTotalPrice.toLocaleString("en-IN")})`,
       riotId: riotId.trim(),
+      region,
       subject: `VP Order: ${vpTotalVP.toLocaleString()} VP for ${riotId.trim()}`,
-      description: `Hi Team Fury, I want to order Valorant Points:\n\nRiot ID: ${riotId.trim()}\n${vpSummary}\n\nVP Subtotal: ₹${vpTotalPrice.toLocaleString("en-IN")} (${vpTotalVP.toLocaleString()} VP)\n\nPlease confirm availability and share payment details.`,
+      description: `Hi Team Fury, I want to order Valorant Points:\n\nRiot ID: ${riotId.trim()}\nRegion: ${region}\n${vpSummary}\n\nVP Subtotal: ₹${vpTotalPrice.toLocaleString("en-IN")} (${vpTotalVP.toLocaleString()} VP)\n\nPlease confirm availability and share payment details.`,
     });
     return `/support/new?${params.toString()}`;
   }
@@ -386,6 +388,18 @@ export default function CartClient() {
                   <p className="text-[11px] text-white/30 leading-relaxed">
                     VP will be added to this Riot account.
                   </p>
+                  <label className="text-xs text-white/50 font-medium block pt-2">
+                    Server / Region <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={region}
+                    onChange={(e) => setRegion(e.target.value)}
+                    className="w-full bg-[#18181c] border border-white/10 focus:border-red-500/50 focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white transition-colors"
+                  >
+                    <option value="Philippines (AP)">Philippines (AP)</option>
+                    <option value="India (AP)">India (AP)</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
               )}
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { X, ShoppingCart, Shield, Zap, CheckCircle, Check, Gamepad2 } from "lucide-react";
+import Link from "next/link";
+import { X, Ticket, Shield, Zap, CheckCircle, Gamepad2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { RANK_COLORS } from "@/utils/products";
 import { type DbProduct } from "@/features/products/productsSlice";
@@ -131,31 +132,21 @@ export default function ProductModal({ product, onClose }: Props) {
           </div>
 
           {/* CTA */}
-          <button
-            onClick={handleAdd}
-            disabled={inCart}
-            className={`w-full flex items-center justify-center gap-2 font-bold py-3.5 rounded-full transition-all text-sm active:scale-95 disabled:cursor-default ${inCart
-                ? "bg-emerald-600/20 border border-emerald-500/30 text-emerald-400"
-                : "bg-red-600 hover:bg-red-500 text-white"
-              }`}
+          <Link
+            href={`/support/new?${new URLSearchParams({
+              category: "Account Purchase",
+              subcategory: "Purchase Enquiry",
+              productSlug: product.slug,
+              productName: product.title,
+              subject: `Purchase Enquiry: ${product.title} (${product.slug})`,
+              description: `Hi Team Fury, I want to buy ${product.title} (${product.slug}) listed at ₹${product.discounted_price.toLocaleString("en-IN")}.`,
+            }).toString()}`}
+            onClick={onClose}
+            className="w-full flex items-center justify-center gap-2 font-bold py-3.5 rounded-full transition-all text-sm active:scale-95 bg-red-600 hover:bg-red-500 text-white"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              {inCart ? (
-                <motion.span key="in" className="flex items-center gap-2"
-                  initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}>
-                  <Check size={15} /> Added to Cart
-                </motion.span>
-              ) : (
-                <motion.span key="add" className="flex items-center gap-2"
-                  initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}>
-                  <ShoppingCart size={15} />
-                  Add to Cart — ₹{product.discounted_price.toLocaleString("en-IN")}
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </button>
+            <Ticket size={15} />
+            Buy via Support Ticket — ₹{product.discounted_price.toLocaleString("en-IN")}
+          </Link>
         </div>
       </motion.div>
     </div>

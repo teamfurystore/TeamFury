@@ -313,32 +313,6 @@ export default function ProductDetailClient({ product, related }: Props) {
 
             {/* CTAs */}
             <div className="flex flex-col gap-3">
-              <button
-                onClick={() => !inCart && addToCart(product)}
-                disabled={inCart}
-                className={`w-full flex items-center justify-center gap-2 font-bold py-4 rounded-full transition-all text-sm active:scale-95 disabled:cursor-default ${inCart
-                  ? "bg-emerald-600/20 border border-emerald-500/30 text-emerald-400"
-                  : "bg-red-600 hover:bg-red-500 text-white"
-                  }`}
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  {inCart ? (
-                    <motion.span key="in" className="flex items-center gap-2"
-                      initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.22 }}>
-                      <Check size={16} /> Added to Cart
-                    </motion.span>
-                  ) : (
-                    <motion.span key="add" className="flex items-center gap-2"
-                      initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.22 }}>
-                      <ShoppingCart size={16} />
-                      Add to Cart — ₹{product.discounted_price.toLocaleString("en-IN")}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </button>
-
               <Link
                 href={(() => {
                   const params = new URLSearchParams({
@@ -351,9 +325,9 @@ export default function ProductDetailClient({ product, related }: Props) {
                   });
                   return `/support/new?${params.toString()}`;
                 })()}
-                className="w-full flex items-center justify-center gap-2 bg-white/8 hover:bg-white/15 border border-white/15 hover:border-red-500/40 text-white font-bold py-4 rounded-full transition-all hover:scale-105 active:scale-95 text-sm"
+                className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold py-4 rounded-full transition-all hover:scale-105 active:scale-95 text-sm shadow-lg shadow-red-600/20"
               >
-                <Ticket size={15} className="text-red-400" /> Buy via Support Ticket
+                <Ticket size={15} /> Buy via Support Ticket — ₹{product.discounted_price.toLocaleString("en-IN")}
               </Link>
             </div>
           </div>

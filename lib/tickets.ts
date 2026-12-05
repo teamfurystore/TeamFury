@@ -418,6 +418,12 @@ export async function createTicket(
     ),
   );
 
+  const extraMeta: { label: string; value: string }[] = [];
+  if (ticket.vp_package) extraMeta.push({ label: "VP Package", value: ticket.vp_package });
+  if (ticket.riot_id) extraMeta.push({ label: "Riot ID", value: ticket.riot_id });
+  if (ticket.region) extraMeta.push({ label: "Region", value: ticket.region });
+  if (ticket.product_name) extraMeta.push({ label: "Product / Account", value: ticket.product_name });
+
   for (const recipient of adminRecipients) {
     await quietly(`admin new ticket email to ${recipient}`, () =>
       sendMail(
@@ -435,6 +441,7 @@ export async function createTicket(
             { label: "Department", value: ticket.department },
             { label: "Priority", value: ticket.priority },
             { label: "Customer", value: user.email || user.id },
+            ...extraMeta,
           ],
         }),
       ),
@@ -452,6 +459,7 @@ export async function createTicket(
         { name: "Category", value: `${ticket.category}${ticket.subcategory ? ` → ${ticket.subcategory}` : ""}` },
         { name: "Department", value: ticket.department },
         { name: "Priority", value: ticket.priority },
+        ...extraMeta.map((m) => ({ name: m.label, value: m.value, inline: true })),
         { name: "Customer", value: `${user.name} (${user.email || user.id})`, inline: false },
       ],
     }),
