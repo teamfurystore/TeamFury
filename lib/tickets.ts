@@ -1106,26 +1106,46 @@ export async function updateAdminTicket(
     }
   }
 
-  // Notify newly assigned staff member
-  if (update.assignedTo && update.assignedTo !== ticket.assigned_to && update.assignedToEmail) {
-    await quietly("staff assigned email", () =>
-      sendMail(
-        update.assignedToEmail!,
-        `[${ticket.ticket_code}] Ticket Assigned to You — ${ticket.subject}`,
-        renderTicketEmail({
-          heading: "Support Ticket Assigned to You",
-          intro: `Ticket ${ticket.ticket_code} (${ticket.subject}) has been assigned to you by ${admin.name}.`,
-          ticketCode: ticket.ticket_code,
-          audience: "admin",
-          message: ticket.description,
-          meta: [
-            { label: "Ticket ID", value: ticket.ticket_code },
-            { label: "Customer", value: ticket.user_email },
-            { label: "Department", value: updatedTicket.department },
-            { label: "Priority", value: updatedTicket.priority },
-          ],
-        }),
-      ),
+  // Notify newly assigned staff member (Email + Discord Webhook)
+  if (update.assignedTo && update.assignedTo !== ticket.assigned_to) {
+    const assigneeLabel = update.assignedToName || update.assignedToEmail || update.assignedTo;
+
+    if (update.assignedToEmail) {
+      await quietly("staff assigned email", () =>
+        sendMail(
+          update.assignedToEmail!,
+          `[${ticket.ticket_code}] Ticket Assigned to You — ${ticket.subject}`,
+          renderTicketEmail({
+            heading: "Support Ticket Assigned to You",
+            intro: `Ticket ${ticket.ticket_code} (${ticket.subject}) has been assigned to you by ${admin.name}.`,
+            ticketCode: ticket.ticket_code,
+            audience: "admin",
+            message: ticket.description,
+            meta: [
+              { label: "Ticket ID", value: ticket.ticket_code },
+              { label: "Assigned To", value: `${assigneeLabel} (${update.assignedToEmail})` },
+              { label: "Customer", value: ticket.user_email },
+              { label: "Department", value: updatedTicket.department },
+              { label: "Priority", value: updatedTicket.priority },
+            ],
+          }),
+        ),
+      );
+    }
+
+    await quietly("staff assigned discord webhook", () =>
+      sendDiscordTicketWebhook({
+        title: `Ticket Assigned — #${ticket.ticket_code}`,
+        description: `Assigned to **${assigneeLabel}**${update.assignedToEmail ? ` (${update.assignedToEmail})` : ""} by ${admin.name}.`,
+        ticketCode: ticket.ticket_code,
+        color: 0x8b5cf6,
+        fields: [
+          { name: "Assigned Specialist", value: assigneeLabel },
+          { name: "Department", value: updatedTicket.department },
+          { name: "Priority", value: updatedTicket.priority },
+          { name: "Customer", value: ticket.user_email || ticket.user_id, inline: false },
+        ],
+      }),
     );
   }
 
@@ -1471,6 +1491,39 @@ export async function getTicketAnalytics(): Promise<TicketAnalytics> {
   };
 }
 
+const DEFAULT_STAFF_MEMBERS: StaffMember[] = [
+  {
+    id: "default-fury",
+    user_id: "staff_fury",
+    name: "Fury",
+    email: "teamfury.store@gmail.com",
+    department: "Management",
+    role: "admin",
+    is_active: true,
+    created_at: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "default-mancy",
+    user_id: "staff_mancy",
+    name: "Mancy",
+    email: "mancyjson@gmail.com",
+    department: "Sales Team",
+    role: "admin",
+    is_active: true,
+    created_at: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "default-akshit",
+    user_id: "staff_akshit",
+    name: "Akshit",
+    email: "dznsfury@gmail.com",
+    department: "Support Team",
+    role: "admin",
+    is_active: true,
+    created_at: "2026-01-01T00:00:00.000Z",
+  },
+];
+
 export async function getStaffMembers(): Promise<StaffMember[]> {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
@@ -1479,8 +1532,15 @@ export async function getStaffMembers(): Promise<StaffMember[]> {
     .eq("is_active", true)
     .order("name", { ascending: true });
 
-  if (error) {
-    return [];
+  const dbStaff = error ? [] : ((data ?? []) as StaffMember[]);
+  const seenEmails = new Set(dbStaff.map((s) => s.email.toLowerCase()));
+  const merged = [...dbStaff];
+
+  for (const member of DEFAULT_STAFF_MEMBERS) {
+    if (!seenEmails.has(member.email.toLowerCase())) {
+      merged.push(member);
+    }
   }
-  return (data ?? []) as StaffMember[];
+
+  return merged;
 }
