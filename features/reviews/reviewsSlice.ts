@@ -13,15 +13,13 @@ export interface PublicReview {
   date: string;
   review: string;
   verified: boolean;
-  platform: "WhatsApp" | "Discord" | "Instagram" | "Others";
+  platform: "Website" | "WhatsApp" | "Discord" | "Instagram" | "Others";
 }
 
 export interface ReviewSubmitPayload {
-  name: string;
   rating: number;
   rank: string;
   review: string;
-  platform: string;
 }
 
 interface ReviewsState {

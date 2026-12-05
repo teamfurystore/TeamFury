@@ -39,26 +39,46 @@ interface ApiIssue {
   message: string;
 }
 
-export function NewTicketWizard() {
+interface NewTicketWizardProps {
+  initialCategory?: TicketCategory;
+  initialSubcategory?: string;
+  initialSubject?: string;
+  initialDescription?: string;
+  initialProductName?: string;
+  initialVpPackage?: string;
+  initialRiotId?: string;
+}
+
+export function NewTicketWizard({
+  initialCategory,
+  initialSubcategory,
+  initialSubject,
+  initialDescription,
+  initialProductName,
+  initialVpPackage,
+  initialRiotId,
+}: NewTicketWizardProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [step, setStep] = useState<1 | 2>(1);
-  const [category, setCategory] = useState<TicketCategory | null>(null);
-  const [subcategory, setSubcategory] = useState("");
+  const [step, setStep] = useState<1 | 2>(initialCategory ? 2 : 1);
+  const [category, setCategory] = useState<TicketCategory | null>(initialCategory ?? null);
+  const [subcategory, setSubcategory] = useState(
+    initialSubcategory ?? (initialCategory ? getSubcategoriesForCategory(initialCategory)[0] ?? "" : ""),
+  );
   const [searchQuery, setSearchQuery] = useState("");
 
   // Common fields
-  const [subject, setSubject] = useState("");
-  const [description, setDescription] = useState("");
+  const [subject, setSubject] = useState(initialSubject ?? "");
+  const [description, setDescription] = useState(initialDescription ?? "");
 
   // Dynamic fields
   const [orderId, setOrderId] = useState("");
-  const [productName, setProductName] = useState("");
+  const [productName, setProductName] = useState(initialProductName ?? "");
   const [paymentReference, setPaymentReference] = useState("");
-  const [riotId, setRiotId] = useState("");
+  const [riotId, setRiotId] = useState(initialRiotId ?? "");
   const [region, setRegion] = useState("");
-  const [vpPackage, setVpPackage] = useState("");
+  const [vpPackage, setVpPackage] = useState(initialVpPackage ?? "");
   const [tradeReference, setTradeReference] = useState("");
   const [accountReference, setAccountReference] = useState("");
   const [refundReason, setRefundReason] = useState("");

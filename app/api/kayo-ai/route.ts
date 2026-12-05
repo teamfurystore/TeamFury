@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/utils/supabaseClient";
 import { VP_PACKAGES } from "@/utils/vpStore";
-import { SITE_CONFIG } from "@/utils/config";
 
 export const dynamic = "force-dynamic";
 
@@ -154,7 +153,7 @@ function buildSystemPrompt(
     "- If a user asks something completely unrelated to teamfury.store or Valorant (such as coding, politics, homework, or unrelated topics), politely decline and redirect them back to Team Fury or Valorant.",
     "- NEVER invent teamfury.store account listings, stock counts, or INR prices that are not in the LIVE MATCHED INVENTORY or VP STORE below.",
     "- If matched accounts are shown below and the user is shopping for an account, mention them briefly (clickable cards render right below your message automatically, so don't dump raw URLs).",
-    "- Store policies: Delivery is instant (within 5 minutes of confirmed payment). All accounts are verified and legitimately acquired. Refunds/disputes are handled case-by-case via Support Tickets (/support/new) or WhatsApp.",
+    "- Store policies: Delivery is instant (within 5 minutes of confirmed payment). All accounts are verified and legitimately acquired. Buying accounts, VP orders, and refunds/disputes are handled via Support Tickets (/support/new).",
     `- VP Store packages (Philippines ID · Instant delivery): ${vpSummary}.`,
     `- Total active accounts in stock right now: ${totalStock}.`,
     `- Match status: ${exactMatch ? "Exact/strong match from live inventory" : "Closest available fallback options"}:`,
@@ -314,7 +313,7 @@ export async function POST(req: Request) {
           { label: "Refund Policy", href: "/refund" },
           { label: "Open Support Ticket", href: "/support/new" },
         ],
-        quickReplies: ["Browse accounts", "Check VP prices", "Chat on WhatsApp"],
+        quickReplies: ["Browse accounts", "Check VP prices", "Open Support Ticket"],
       });
     }
 
@@ -336,7 +335,7 @@ export async function POST(req: Request) {
 
     if (/\b(safe|legit|ban|ban\s*risk|scam|verified|trusted)\b/.test(q)) {
       const ruleReply =
-        "Every Team Fury account is verified, legitimately acquired, and manually checked before listing. We also provide 24/7 post-sale support through our Support Portal and Discord/WhatsApp.";
+        "Every Team Fury account is verified, legitimately acquired, and manually checked before listing. We also provide 24/7 post-sale support through our Support Ticket Portal.";
       const llmReply = await generateLlmReply(
         buildSystemPrompt(products.length, [], true),
         rawMessage,
@@ -358,7 +357,7 @@ export async function POST(req: Request) {
       !/\baccount|skin|rank|knife|vandal|phantom|budget|under\b/.test(q)
     ) {
       const ruleReply =
-        "Need to speak with a specialist or track an order? You can open a private support ticket right here on the site, or message our team directly on WhatsApp.";
+        "Need to buy an account, order VP, or speak with a specialist? Open a private support ticket right here on the site and our team will assist you promptly.";
       const llmReply = await generateLlmReply(
         buildSystemPrompt(products.length, [], true),
         rawMessage,
@@ -369,7 +368,7 @@ export async function POST(req: Request) {
         reply: llmReply || ruleReply,
         links: [
           { label: "Open Support Ticket", href: "/support/new" },
-          { label: "Chat on WhatsApp", href: SITE_CONFIG.whatsappUrl },
+          { label: "Contact Us", href: "/contact" },
         ],
         quickReplies: ["Find My Dream Account", "Check VP prices"],
       });
@@ -400,10 +399,10 @@ export async function POST(req: Request) {
     if (products.length === 0) {
       return NextResponse.json({
         reply:
-          "I checked our vault, and there are currently no active accounts listed—or stock is being refreshed. Check back shortly or reach out on WhatsApp for custom requests!",
+          "I checked our vault, and there are currently no active accounts listed—or stock is being refreshed. Check back shortly or open a Support Ticket for custom requests!",
         links: [
           { label: "Open Shop", href: "/shop" },
-          { label: "Chat on WhatsApp", href: SITE_CONFIG.whatsappUrl },
+          { label: "Open Support Ticket", href: "/support/new" },
         ],
       });
     }

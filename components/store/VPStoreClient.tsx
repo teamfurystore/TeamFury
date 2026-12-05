@@ -1,8 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
-import { Flame, MessageCircle, ShoppingCart, Check, ChevronRight } from "lucide-react";
+import { Flame, MessageCircle, ShoppingCart, Check, ChevronRight, Ticket } from "lucide-react";
 import { VP_PACKAGES, STORE_CONFIG, type VPPackage } from "@/utils/vpStore";
 import { useCart } from "@/contexts/CartContext";
 import { Plus, Minus } from "lucide-react";
@@ -173,9 +173,13 @@ export default function VPStoreClient() {
                     <div className="bg-white/3 border border-white/8 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
                             <p className="text-sm font-bold text-white mb-1">Need help or bulk order?</p>
-                            <p className="text-xs text-white/40">Contact us directly on WhatsApp or Discord.</p>
+                            <p className="text-xs text-white/40">Open a support ticket or reach us on Discord.</p>
                         </div>
                         <div className="flex gap-2 shrink-0">
+                            <Link href="/support/new?category=VP+Top-Up&subcategory=Top-Up+Enquiry"
+                                className="flex items-center gap-1.5 text-xs font-semibold border border-red-500/30 hover:border-red-500/60 bg-red-600/15 hover:bg-red-600/25 text-red-300 px-4 py-2 rounded-full transition-all">
+                                <Ticket size={14} aria-hidden="true" /> Open Ticket
+                            </Link>
                             <a href={STORE_CONFIG.discordUrl} target="_blank" rel="noopener noreferrer"
                                 className="flex items-center gap-1.5 text-xs font-semibold border border-[#5865F2]/25 hover:border-[#5865F2]/50 text-[#7289da] px-4 py-2 rounded-full transition-all">
                                 <MessageCircle size={14} aria-hidden="true" /> Discord

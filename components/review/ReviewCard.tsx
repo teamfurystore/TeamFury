@@ -1,6 +1,6 @@
 import { Star, BadgeCheck } from "lucide-react";
 
-type Platform = "WhatsApp" | "Discord" | "Instagram" | "Others";
+type Platform = "Website" | "WhatsApp" | "Discord" | "Instagram" | "Others";
 
 export interface ReviewCardData {
   id: string;
@@ -15,6 +15,7 @@ export interface ReviewCardData {
 }
 
 const PLATFORM_COLORS: Record<Platform, string> = {
+  Website: "text-red-400 bg-red-500/10 border-red-500/25",
   WhatsApp: "text-green-400 bg-green-400/10 border-green-400/20",
   Discord: "text-indigo-400 bg-indigo-400/10 border-indigo-400/20",
   Instagram: "text-pink-400 bg-pink-400/10 border-pink-400/20",

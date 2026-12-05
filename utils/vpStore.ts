@@ -102,8 +102,8 @@ export const STORE_CONFIG = {
         },
         {
             number: "03",
-            title: "Checkout via WhatsApp",
-            desc: "We confirm and deliver within minutes",
+            title: "Order via Support Ticket",
+            desc: "Submit your ticket and we confirm within minutes",
         },
     ],
 } as const;

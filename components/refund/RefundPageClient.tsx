@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
-import { RefreshCw, CheckCircle, XCircle, Clock, Mail, Phone, ExternalLink } from "lucide-react";
+import { RefreshCw, CheckCircle, XCircle, Clock, Mail, Ticket, ExternalLink } from "lucide-react";
 
 // ── Animation wrapper ─────────────────────────────────────────────────────────
 
@@ -265,16 +266,14 @@ export default function RefundPageClient() {
                                 teamfury.store@gmail.com
                                 <ExternalLink size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                             </a>
-                            <a
-                                href="https://wa.me/918511037477"
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            <Link
+                                href="/support/new"
                                 className="flex items-center gap-2.5 text-sm text-white/60 hover:text-red-400 transition-colors group"
                             >
-                                <Phone size={14} className="text-red-500 shrink-0" />
-                                +91 8511037477 (WhatsApp / Support)
+                                <Ticket size={14} className="text-red-500 shrink-0" />
+                                Open a Support Ticket
                                 <ExternalLink size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 </FadeIn>

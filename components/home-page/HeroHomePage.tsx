@@ -125,14 +125,12 @@ export default function HeroHomePage() {
           >
             Browse All Accounts
           </Link>
-          <a
-            href={SITE_CONFIG.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/support/new"
             className="border border-white/25 hover:border-white/50 backdrop-blur bg-white/5 text-white/80 hover:text-white font-semibold px-8 py-3.5 rounded-full transition-all hover:scale-105 active:scale-95"
           >
             Get Help Choosing
-          </a>
+          </Link>
         </motion.div>
       </div>
 

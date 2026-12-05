@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShoppingCart, Shield, Zap, CheckCircle, ArrowLeft, Check, X, ChevronLeft, ChevronRight, Gamepad2, Link as LinkIcon, MessageCircle, Swords } from "lucide-react";
+import { ShoppingCart, Shield, Zap, CheckCircle, ArrowLeft, Check, X, ChevronLeft, ChevronRight, Gamepad2, Link as LinkIcon, Ticket, Swords } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { RANK_COLORS } from "@/utils/products";
 import { FURY_VALORANT } from "@/utils/config";
@@ -339,25 +339,21 @@ export default function ProductDetailClient({ product, related }: Props) {
                 </AnimatePresence>
               </button>
 
-              <a
+              <Link
                 href={(() => {
-                  let msg = "Hi TEAM FURY! I want to place the following order:\n\n";
-                  msg += "🎮 *Valorant Accounts:*\n";
-                  msg += `1. ${product.title}\n`;
-                  msg += `   • Rank: ${product.current_rank} (Peak: ${product.peak_rank})\n`;
-                  msg += `   • Skins: ${product.skins} | Knives: ${product.knives}\n`;
-                  msg += `   • Price: ₹${product.discounted_price.toLocaleString("en-IN")}\n`;
-                  msg += `   • URL: ${FURY_VALORANT}/shop/${product.slug}\n\n`;
-                  msg += `Accounts subtotal: ₹${product.discounted_price.toLocaleString("en-IN")} (1 account)\n\n`;
-                  msg += `💰 *Grand Total: ₹${product.discounted_price.toLocaleString("en-IN")}*\n\n`;
-                  msg += "Please confirm availability and send payment details. Thank you!";
-                  return `https://wa.me/918511037477?text=${encodeURIComponent(msg)}`;
+                  const params = new URLSearchParams({
+                    category: "Account Purchase",
+                    subcategory: "Purchase Enquiry",
+                    productName: product.title,
+                    subject: `Purchase Enquiry: ${product.title} (${product.slug})`,
+                    description: `Hi Team Fury, I want to buy this Valorant account:\n• Title: ${product.title}\n• Rank: ${product.current_rank} (Peak: ${product.peak_rank})\n• Skins: ${product.skins} | Knives: ${product.knives}\n• Price: ₹${product.discounted_price.toLocaleString("en-IN")}\n• Link: ${FURY_VALORANT}/shop/${product.slug}\n\nPlease confirm availability and share payment details.`,
+                  });
+                  return `/support/new?${params.toString()}`;
                 })()}
-                target="_blank" rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-full transition-all hover:scale-105 active:scale-95 text-sm"
+                className="w-full flex items-center justify-center gap-2 bg-white/8 hover:bg-white/15 border border-white/15 hover:border-red-500/40 text-white font-bold py-4 rounded-full transition-all hover:scale-105 active:scale-95 text-sm"
               >
-                <MessageCircle size={15} /> Buy via WhatsApp
-              </a>
+                <Ticket size={15} className="text-red-400" /> Buy via Support Ticket
+              </Link>
             </div>
           </div>
         </ScrollReveal>

@@ -53,7 +53,7 @@ export default async function SupportHubPage() {
     },
     {
       q: "Account credentials or email not working?",
-      a: "Provide your original Team Fury Order ID or WhatsApp receipt. We verify ownership and reset your account credentials directly.",
+      a: "Provide your original Team Fury Order ID or Support Ticket ID. We verify ownership and reset your account credentials directly.",
       Icon: Lock,
     },
     {
@@ -157,29 +157,27 @@ export default async function SupportHubPage() {
           </Link>
         </div>
 
-        {/* WhatsApp VIP */}
+        {/* Purchase & Order Inquiries */}
         <div className="relative rounded-2xl p-6 border border-white/10 bg-white/5 flex flex-col justify-between gap-6 transition-all hover:-translate-y-1 hover:border-white/20">
           <div className="space-y-3">
-            <MessageSquare size={30} strokeWidth={1.7} className="text-emerald-400" aria-hidden="true" />
+            <MessageSquare size={30} strokeWidth={1.7} className="text-red-400" aria-hidden="true" />
             <div>
-              <h3 className="text-lg font-bold text-white">WhatsApp VIP Help</h3>
-              <p className="text-emerald-400 text-xs tracking-wider uppercase mt-0.5 font-semibold">
-                DIRECT PRIORITY LINE
+              <h3 className="text-lg font-bold text-white">Buy Accounts & VP Orders</h3>
+              <p className="text-red-400 text-xs tracking-wider uppercase mt-0.5 font-semibold">
+                DIRECT ORDER DISPATCH
               </p>
             </div>
             <p className="text-sm text-white/70 leading-relaxed">
-              Need urgent escalation? Connect directly with our priority WhatsApp dispatch for instant one-on-one help.
+              Want to buy an account, order Valorant Points, or escalate an urgent case? Open a dedicated order ticket for fast assistance.
             </p>
           </div>
 
-          <a
-            href={SITE_CONFIG.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full text-center py-2.5 rounded-full font-semibold text-sm transition-all border border-emerald-500/40 hover:border-emerald-500 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-300 hover:text-white hover:scale-105 active:scale-95"
+          <Link
+            href="/support/new?category=Account+Purchase&subcategory=Purchase+Enquiry"
+            className="w-full text-center py-2.5 rounded-full font-semibold text-sm transition-all border border-red-500/40 hover:border-red-500 bg-red-600/10 hover:bg-red-600/20 text-red-300 hover:text-white hover:scale-105 active:scale-95"
           >
-            Chat on WhatsApp &rarr;
-          </a>
+            Open Order Ticket &rarr;
+          </Link>
         </div>
       </section>
 

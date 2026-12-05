@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, BadgeCheck, Gamepad2, Gem, LockKeyhole, MessageCircle, Minus, Palette, Plus, RefreshCw, ShoppingBag, Sword, Trash2, Zap } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BadgeCheck, Gamepad2, Gem, LockKeyhole, Minus, Palette, Plus, RefreshCw, ShoppingBag, Sword, Ticket, Trash2, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useCart } from "@/contexts/CartContext";
 import { RANK_COLORS } from "@/utils/products";
 import { ROUTE_SHOP_PRODUCTS } from "@/utils/routes";
-import { STORE_CONFIG, buildWhatsAppMessage } from "@/utils/vpStore";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { useUser } from "@clerk/nextjs";
 
@@ -88,9 +87,19 @@ export default function CartClient() {
     }
   }
 
-  function buildVPWhatsAppMessage() {
-    const msg = `Hi TEAM FURY! I want to order Valorant Points:\n\n🎮 Riot ID: ${riotId.trim()}\n${vpItems.map((item) => `• ${item.pkg.vp.toLocaleString()} ${item.pkg.label} × ${item.qty} = ₹${(item.pkg.price * item.qty).toLocaleString("en-IN")}`).join("\n")}\n\nVP subtotal: ₹${vpTotalPrice.toLocaleString("en-IN")} (${vpTotalVP.toLocaleString()} VP)\n\nPlease confirm availability and send payment details. Thank you!`;
-    return encodeURIComponent(msg);
+  function buildVPTicketHref() {
+    const vpSummary = vpItems
+      .map((item) => `• ${item.pkg.vp.toLocaleString()} ${item.pkg.label} × ${item.qty} = ₹${(item.pkg.price * item.qty).toLocaleString("en-IN")}`)
+      .join("\n");
+    const params = new URLSearchParams({
+      category: "VP Top-Up",
+      subcategory: "Top-Up Enquiry",
+      vpPackage: `${vpTotalVP.toLocaleString()} VP (₹${vpTotalPrice.toLocaleString("en-IN")})`,
+      riotId: riotId.trim(),
+      subject: `VP Order: ${vpTotalVP.toLocaleString()} VP for ${riotId.trim()}`,
+      description: `Hi Team Fury, I want to order Valorant Points:\n\nRiot ID: ${riotId.trim()}\n${vpSummary}\n\nVP Subtotal: ₹${vpTotalPrice.toLocaleString("en-IN")} (${vpTotalVP.toLocaleString()} VP)\n\nPlease confirm availability and share payment details.`,
+    });
+    return `/support/new?${params.toString()}`;
   }
 
   // ── Empty state ─────────────────────────────────────────────────────────────
@@ -399,18 +408,17 @@ export default function CartClient() {
                   {checking ? "Checking account availability…" : checkoutLoading ? "Opening secure UPI checkout…" : "Pay for Accounts with UPI"}
                 </button>}
                 {hasUnavailable && <p className="text-xs text-amber-400/80 text-center leading-relaxed">Remove unavailable accounts above before checkout.</p>}
-                {hasVP && !riotIdValid && <button disabled className="w-full flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white/25 font-bold py-3.5 rounded-full cursor-not-allowed text-sm"><MessageCircle size={14} />Enter Riot ID to order VP</button>}
-                {hasVP && riotIdValid && <a
-                  href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${buildVPWhatsAppMessage()}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-full transition-all text-sm">
-                  <MessageCircle size={15} /> Order VP on WhatsApp
-                </a>}
+                {hasVP && !riotIdValid && <button disabled className="w-full flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white/25 font-bold py-3.5 rounded-full cursor-not-allowed text-sm"><Ticket size={14} />Enter Riot ID to order VP</button>}
+                {hasVP && riotIdValid && <Link
+                  href={buildVPTicketHref()}
+                  className="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 hover:border-red-500/40 text-white font-bold py-3.5 rounded-full transition-all text-sm">
+                  <Ticket size={15} className="text-red-400" /> Order VP via Support Ticket
+                </Link>}
 
                 {checkoutError && <p role="alert" className="text-xs text-red-300 text-center">{checkoutError}</p>}
 
                 <p className="text-xs text-white/30 text-center leading-relaxed">
-                  {hasAccounts && hasVP ? "Accounts use secure UPI checkout. VP orders continue through WhatsApp." : hasAccounts ? "Sign in is required. Payment is confirmed after bank statement reconciliation." : "You'll be redirected to WhatsApp with your VP order details."}
+                  {hasAccounts && hasVP ? "Accounts use secure UPI checkout. VP orders continue through our Support Ticket system." : hasAccounts ? "Sign in is required. Payment is confirmed after bank statement reconciliation." : "You'll be redirected to our Support Ticket portal with your VP order details."}
                 </p>
               </div>
             </div>
