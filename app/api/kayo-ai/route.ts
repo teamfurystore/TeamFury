@@ -27,6 +27,11 @@ interface ProductItemRow {
   display_name: string;
 }
 
+interface ChatHistoryItem {
+  role: "user" | "assistant";
+  text: string;
+}
+
 export interface KayoRecommendedProduct {
   id: string;
   slug: string;
@@ -119,15 +124,143 @@ function toCard(p: ProductRow): KayoRecommendedProduct {
   };
 }
 
+function buildSystemPrompt(
+  totalStock: number,
+  matchedProducts: KayoRecommendedProduct[],
+  exactMatch: boolean,
+): string {
+  const vpSummary = VP_PACKAGES.map(
+    (p) => `${p.vp} VP (${p.label}): ₹${p.price}`,
+  ).join(" | ");
+
+  const inventoryContext =
+    matchedProducts.length > 0
+      ? matchedProducts
+          .map((p, idx) => {
+            const price = p.discounted_price > 0 ? p.discounted_price : p.price;
+            return `${idx + 1}. "${p.title}" | Rank: ${p.current_rank || "Unranked"} | Skins: ${p.skins} | Knives: ${p.knives} | Region: ${p.region || "N/A"} | Price: ₹${price} | Slug: /shop/${p.slug}`;
+          })
+          .join("\n")
+      : "No matching accounts found.";
+
+  return [
+    "You are KAYO AI, the tactical Valorant store assistant for TEAM FURY (https://www.teamfury.store).",
+    "Tone: crisp, friendly, helpful, slightly tactical like KAY/O from Valorant, concise (2-4 short sentences max unless listing VP).",
+    "Rules:",
+    "- NEVER invent accounts, skins, or prices that are not in the LIVE MATCHED INVENTORY below.",
+    "- If matched accounts are shown below, mention them briefly (cards are rendered right below your message automatically, so don't dump raw URLs).",
+    "- Store policies: Delivery is instant (within 5 minutes of confirmed payment). All accounts are verified and legitimately acquired. Refunds/disputes are handled case-by-case via Support Tickets (/support/new) or WhatsApp.",
+    `- VP Store packages (Philippines ID · Instant delivery): ${vpSummary}.`,
+    `- Total active accounts in stock right now: ${totalStock}.`,
+    `- Match status: ${exactMatch ? "Exact/strong match from live inventory" : "Closest available fallback options"}:`,
+    inventoryContext,
+  ].join("\n");
+}
+
+async function generateLlmReply(
+  systemPrompt: string,
+  userMessage: string,
+  history: ChatHistoryItem[],
+): Promise<string | null> {
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  const groqKey = process.env.GROQ_API_KEY?.trim();
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+
+  const recentHistory = history.slice(-6);
+
+  // 1. Google Gemini (gemini-2.5-flash)
+  if (geminiKey) {
+    try {
+      const contents = [
+        ...recentHistory.map((h) => ({
+          role: h.role === "assistant" ? "model" : "user",
+          parts: [{ text: h.text }],
+        })),
+        { role: "user", parts: [{ text: userMessage }] },
+      ];
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: { temperature: 0.5, maxOutputTokens: 280 },
+          }),
+          signal: AbortSignal.timeout(8000),
+        },
+      );
+
+      if (res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (text) return text;
+      }
+    } catch (err) {
+      console.warn("[kayo-ai] Gemini fallback:", err);
+    }
+  }
+
+  // 2. Groq or OpenAI (OpenAI-compatible chat completions)
+  const compatKey = groqKey || openaiKey;
+  if (compatKey) {
+    const endpoint = groqKey
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : "https://api.openai.com/v1/chat/completions";
+    const model = groqKey ? "llama-3.3-70b-versatile" : "gpt-4o-mini";
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${compatKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.5,
+          max_tokens: 280,
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...recentHistory.map((h) => ({ role: h.role, content: h.text })),
+            { role: "user", content: userMessage },
+          ],
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const text = data?.choices?.[0]?.message?.content?.trim();
+        if (text) return text;
+      }
+    } catch (err) {
+      console.warn("[kayo-ai] OpenAI/Groq fallback:", err);
+    }
+  }
+
+  return null;
+}
+
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { message?: string };
+    const body = (await req.json()) as {
+      message?: string;
+      history?: ChatHistoryItem[];
+    };
     const rawMessage = (body.message ?? "").trim();
+    const history = Array.isArray(body.history) ? body.history : [];
+
     if (!rawMessage) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
     }
 
     const q = rawMessage.toLowerCase();
+
+    // Always fetch live inventory so LLM and rule-based engine stay 100% grounded
+    const { products, skinsByProduct } = await fetchActiveInventory();
 
     // 1. VP / Battle Pass pricing queries
     if (
@@ -139,18 +272,32 @@ export async function POST(req: Request) {
           `• **${p.vp.toLocaleString()} VP** (${p.label}) — **₹${p.price.toLocaleString("en-IN")}**${p.badge ? ` [${p.badge}]` : ""}`,
       ).join("\n");
 
+      const ruleReply = `Here are our current Valorant Points packages (Philippines ID · Instant delivery):\n\n${lines}\n\nYou can add packages directly to your cart on our VP Store.`;
+      const llmReply = await generateLlmReply(
+        buildSystemPrompt(products.length, [], true),
+        rawMessage,
+        history,
+      );
+
       return NextResponse.json({
-        reply: `Here are our current Valorant Points packages (Philippines ID · Instant delivery):\n\n${lines}\n\nYou can add packages directly to your cart on our VP Store.`,
+        reply: llmReply || ruleReply,
         links: [{ label: "Open VP Store", href: "/vp" }],
         quickReplies: ["Find an account under ₹3,000", "How fast is delivery?", "Contact human support"],
       });
     }
 
-    // 2. Delivery / Safety / Refund / Support queries
+    // 2. Policy / Support queries
     if (/\b(refund|return|money\s*back|dispute)\b/.test(q)) {
+      const ruleReply =
+        "We handle all refunds and disputes on a case-by-case basis—if anything is wrong with your order, our team will make it right. You can open a support ticket anytime and a specialist will review it promptly.";
+      const llmReply = await generateLlmReply(
+        buildSystemPrompt(products.length, [], true),
+        rawMessage,
+        history,
+      );
+
       return NextResponse.json({
-        reply:
-          "We handle all refunds and disputes on a case-by-case basis—if anything is wrong with your order, our team will make it right. You can open a support ticket anytime and a specialist will review it promptly.",
+        reply: llmReply || ruleReply,
         links: [
           { label: "Refund Policy", href: "/refund" },
           { label: "Open Support Ticket", href: "/support/new" },
@@ -160,18 +307,32 @@ export async function POST(req: Request) {
     }
 
     if (/\b(delivery|fast|instant|how long|wait|time)\b/.test(q)) {
+      const ruleReply =
+        "Delivery is instant — within **5 minutes** of confirmed payment! All accounts are verified and manually checked before listing.";
+      const llmReply = await generateLlmReply(
+        buildSystemPrompt(products.length, [], true),
+        rawMessage,
+        history,
+      );
+
       return NextResponse.json({
-        reply:
-          "Delivery is instant — within **5 minutes** of confirmed payment! All accounts are verified and manually checked before listing.",
+        reply: llmReply || ruleReply,
         links: [{ label: "Browse Shop", href: "/shop" }],
         quickReplies: ["Find My Dream Account", "Check VP prices", "Are accounts safe?"],
       });
     }
 
     if (/\b(safe|legit|ban|ban\s*risk|scam|verified|trusted)\b/.test(q)) {
+      const ruleReply =
+        "Every Team Fury account is verified, legitimately acquired, and manually checked before listing. We also provide 24/7 post-sale support through our Support Portal and Discord/WhatsApp.";
+      const llmReply = await generateLlmReply(
+        buildSystemPrompt(products.length, [], true),
+        rawMessage,
+        history,
+      );
+
       return NextResponse.json({
-        reply:
-          "Every Team Fury account is verified, legitimately acquired, and manually checked before listing. We also provide 24/7 post-sale support through our Support Portal and Discord/WhatsApp.",
+        reply: llmReply || ruleReply,
         links: [
           { label: "Read Customer Reviews", href: "/review" },
           { label: "Support Portal", href: "/support" },
@@ -180,10 +341,20 @@ export async function POST(req: Request) {
       });
     }
 
-    if (/\b(support|ticket|help|human|agent|whatsapp|discord|contact)\b/.test(q) && !/\baccount|skin|rank|knife|vandal|phantom|budget|under\b/.test(q)) {
+    if (
+      /\b(support|ticket|help|human|agent|whatsapp|discord|contact)\b/.test(q) &&
+      !/\baccount|skin|rank|knife|vandal|phantom|budget|under\b/.test(q)
+    ) {
+      const ruleReply =
+        "Need to speak with a specialist or track an order? You can open a private support ticket right here on the site, or message our team directly on WhatsApp.";
+      const llmReply = await generateLlmReply(
+        buildSystemPrompt(products.length, [], true),
+        rawMessage,
+        history,
+      );
+
       return NextResponse.json({
-        reply:
-          "Need to speak with a specialist or track an order? You can open a private support ticket right here on the site, or message our team directly on WhatsApp.",
+        reply: llmReply || ruleReply,
         links: [
           { label: "Open Support Ticket", href: "/support/new" },
           { label: "Chat on WhatsApp", href: SITE_CONFIG.whatsappUrl },
@@ -194,9 +365,16 @@ export async function POST(req: Request) {
 
     // 3. Greeting without specific query
     if (/^(hi|hello|hey|yo|sup|greetings|kayo|start)[\s!?.]*$/.test(q)) {
+      const ruleReply =
+        "Systems online. I'm **KAYO AI**, your Team Fury tactical assistant! Tell me your **budget** (e.g. *under ₹3,000*), **rank** (e.g. *Ascendant*), or **favorite skin/knife**, and I'll scan our live inventory for you.";
+      const llmReply = await generateLlmReply(
+        buildSystemPrompt(products.length, products.slice(0, 3).map(toCard), true),
+        rawMessage,
+        history,
+      );
+
       return NextResponse.json({
-        reply:
-          "Systems online. I'm **KAYO AI**, your Team Fury tactical assistant! Tell me your **budget** (e.g. *under ₹3,000*), **rank** (e.g. *Ascendant*), or **favorite skin/knife**, and I'll scan our live inventory for you.",
+        reply: llmReply || ruleReply,
         quickReplies: [
           "Best accounts under ₹2,000",
           "Accounts with knives",
@@ -207,8 +385,6 @@ export async function POST(req: Request) {
     }
 
     // 4. Live inventory search & recommendation
-    const { products, skinsByProduct } = await fetchActiveInventory();
-
     if (products.length === 0) {
       return NextResponse.json({
         reply:
@@ -228,12 +404,12 @@ export async function POST(req: Request) {
     const wantsIndia = /\b(india|indian|ind)\b/.test(q);
     const wantsPH = /\b(philippines|ph)\b/.test(q);
 
-    // Extract skin/keyword tokens (strip filler words)
     const stopWords = new Set([
       "i", "want", "need", "looking", "for", "find", "me", "a", "an", "the", "with", "under", "below",
       "above", "around", "budget", "account", "accounts", "valorant", "skin", "skins", "price", "prices",
       "cheap", "cheapest", "best", "good", "show", "give", "any", "please", "pls", "have", "has", "max",
       "rs", "inr", "rupees", "k", "or", "and", "in", "of", "to", "my", "dream", "india", "philippines",
+      "what", "which", "can", "you", "recommend", "suggest", "tell", "about", "is", "are", "do",
       ...RANK_KEYWORDS,
     ]);
 
@@ -242,27 +418,32 @@ export async function POST(req: Request) {
       .split(/\s+/)
       .filter((t) => t.length >= 3 && !/^\d+$/.test(t) && !stopWords.has(t));
 
+    const hasAccountIntent = Boolean(
+      maxBudget !== null ||
+        matchedRank ||
+        wantsCheap ||
+        wantsKnife ||
+        wantsIndia ||
+        wantsPH ||
+        tokens.length > 0 ||
+        /\baccount\b/.test(q),
+    );
+
     const scored = products.map((p) => {
       const effectivePrice = p.discounted_price > 0 ? p.discounted_price : p.price;
       let score = 0;
       let matchesCriteria = true;
 
       if (maxBudget !== null) {
-        if (effectivePrice <= maxBudget) {
-          score += 30;
-        } else {
-          matchesCriteria = false;
-        }
+        if (effectivePrice <= maxBudget) score += 30;
+        else matchesCriteria = false;
       }
 
       if (matchedRank) {
         const cur = (p.current_rank ?? "").toLowerCase();
         const peak = (p.peak_rank ?? "").toLowerCase();
-        if (cur.includes(matchedRank) || peak.includes(matchedRank)) {
-          score += 35;
-        } else {
-          matchesCriteria = false;
-        }
+        if (cur.includes(matchedRank) || peak.includes(matchedRank)) score += 35;
+        else matchesCriteria = false;
       }
 
       if (wantsKnife) {
@@ -292,7 +473,6 @@ export async function POST(req: Request) {
         matchesCriteria = false;
       }
 
-      // Tie-breaker: more skins / better value
       score += Math.min(p.skins ?? 0, 50) * 0.1;
 
       return { product: p, effectivePrice, score, matchesCriteria };
@@ -305,24 +485,28 @@ export async function POST(req: Request) {
     let exactMatch = true;
     if (matches.length === 0) {
       exactMatch = false;
-      // Fallback: closest options by budget or top featured accounts
-      matches = scored
-        .sort((a, b) =>
-          maxBudget !== null
-            ? Math.abs(a.effectivePrice - maxBudget) - Math.abs(b.effectivePrice - maxBudget)
-            : b.score - a.score,
-        );
+      matches = scored.sort((a, b) =>
+        maxBudget !== null
+          ? Math.abs(a.effectivePrice - maxBudget) - Math.abs(b.effectivePrice - maxBudget)
+          : b.score - a.score,
+      );
     }
 
     const top = matches.slice(0, 3).map((m) => toCard(m.product));
 
-    const reply = exactMatch
+    const ruleReply = exactMatch
       ? `Target acquired. I found **${matches.length}** matching account${matches.length === 1 ? "" : "s"} in our live inventory—here ${top.length === 1 ? "is the best match" : `are the top ${top.length}`}:`
       : `I didn't find an exact match for that filter, so here are the closest live accounts available right now (${products.length} total in stock):`;
 
+    const llmReply = await generateLlmReply(
+      buildSystemPrompt(products.length, top, exactMatch),
+      rawMessage,
+      history,
+    );
+
     return NextResponse.json({
-      reply,
-      products: top,
+      reply: llmReply || ruleReply,
+      products: hasAccountIntent || exactMatch ? top : undefined,
       links: [{ label: "Browse All Accounts", href: "/shop" }],
       quickReplies: ["Under ₹2,000", "Accounts with knives", "Check VP prices", "Open Support Ticket"],
     });

@@ -125,10 +125,14 @@ export default function KayoAiWidget() {
   async function fetchKayoReply(query: string) {
     setLoading(true);
     try {
+      const history = messages.slice(-6).map((m) => ({
+        role: m.role,
+        text: m.text,
+      }));
       const res = await fetch("/api/kayo-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: query }),
+        body: JSON.stringify({ message: query, history }),
       });
       const data = await res.json();
       setMessages((prev) => [
