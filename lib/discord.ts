@@ -15,7 +15,14 @@ export interface DiscordTicketNotification {
 }
 
 function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.teamfury.store").replace(/\/$/, "");
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.teamfury.store").replace(/\/$/, "");
+  if (
+    process.env.NODE_ENV === "production" &&
+    (raw.includes("localhost") || raw.includes("127.0.0.1"))
+  ) {
+    return "https://www.teamfury.store";
+  }
+  return raw;
 }
 
 function truncate(text: string, max: number): string {

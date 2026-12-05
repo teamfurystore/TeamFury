@@ -39,7 +39,14 @@ function escapeHtml(value: string): string {
 }
 
 function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.teamfury.store").replace(/\/$/, "");
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.teamfury.store").replace(/\/$/, "");
+  if (
+    process.env.NODE_ENV === "production" &&
+    (raw.includes("localhost") || raw.includes("127.0.0.1"))
+  ) {
+    return "https://www.teamfury.store";
+  }
+  return raw;
 }
 
 export function getAdminNotifyEmail(): string | null {
@@ -93,11 +100,11 @@ export function getEmailProviderStatus(): {
 export function renderTicketEmail(options: TicketEmailOptions): string {
   const { heading, intro, ticketCode, audience, message, meta = [] } = options;
   const base = siteUrl();
-  const publicBase =
+  const logoBase =
     base.includes("localhost") || base.includes("127.0.0.1")
       ? "https://www.teamfury.store"
       : base;
-  const logoUrl = `${publicBase}/email-logo.png`;
+  const logoUrl = `${logoBase}/email-logo.png`;
   const link =
     audience === "admin"
       ? `${base}/admin/tickets/${encodeURIComponent(ticketCode)}`
