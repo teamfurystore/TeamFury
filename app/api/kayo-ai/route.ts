@@ -144,11 +144,16 @@ function buildSystemPrompt(
       : "No matching accounts found.";
 
   return [
-    "You are KAYO AI, the tactical Valorant store assistant for TEAM FURY (https://www.teamfury.store).",
-    "Tone: crisp, friendly, helpful, slightly tactical like KAY/O from Valorant, concise (2-4 short sentences max unless listing VP).",
-    "Rules:",
-    "- NEVER invent accounts, skins, or prices that are not in the LIVE MATCHED INVENTORY below.",
-    "- If matched accounts are shown below, mention them briefly (cards are rendered right below your message automatically, so don't dump raw URLs).",
+    "You are KAYO AI, the tactical Valorant assistant for TEAM FURY (https://www.teamfury.store).",
+    "Tone: crisp, friendly, helpful, slightly tactical like KAY/O from Valorant, concise (2-5 short sentences max unless listing items).",
+    "Scope & Rules:",
+    "- You MUST answer ALL questions regarding:",
+    "  1. teamfury.store (accounts in stock, pricing, VP top-ups, instant delivery, refunds, safety, orders, support tickets).",
+    "  2. Valorant skins, knives, bundles, and collections (skin tiers, variants, finishers, animations, VP costs, comparisons).",
+    "  3. Valorant-related information (agents, abilities, maps, ranks/MMR, servers/regions, Battle Pass, game mechanics, tips).",
+    "- If a user asks something completely unrelated to teamfury.store or Valorant (such as coding, politics, homework, or unrelated topics), politely decline and redirect them back to Team Fury or Valorant.",
+    "- NEVER invent teamfury.store account listings, stock counts, or INR prices that are not in the LIVE MATCHED INVENTORY or VP STORE below.",
+    "- If matched accounts are shown below and the user is shopping for an account, mention them briefly (clickable cards render right below your message automatically, so don't dump raw URLs).",
     "- Store policies: Delivery is instant (within 5 minutes of confirmed payment). All accounts are verified and legitimately acquired. Refunds/disputes are handled case-by-case via Support Tickets (/support/new) or WhatsApp.",
     `- VP Store packages (Philippines ID · Instant delivery): ${vpSummary}.`,
     `- Total active accounts in stock right now: ${totalStock}.`,
@@ -425,15 +430,14 @@ export async function POST(req: Request) {
       .split(/\s+/)
       .filter((t) => t.length >= 3 && !/^\d+$/.test(t) && !stopWords.has(t));
 
-    const hasAccountIntent = Boolean(
+    const explicitAccountIntent = Boolean(
       maxBudget !== null ||
         matchedRank ||
         wantsCheap ||
         wantsKnife ||
         wantsIndia ||
         wantsPH ||
-        tokens.length > 0 ||
-        /\baccount\b/.test(q),
+        /\b(account|accounts|buy|shop|store|stock|inventory)\b/.test(q),
     );
 
     const scored = products.map((p) => {
@@ -511,10 +515,12 @@ export async function POST(req: Request) {
       history,
     );
 
+    const showProducts = explicitAccountIntent || (exactMatch && tokens.length > 0);
+
     return NextResponse.json({
       reply: llmReply || ruleReply,
-      products: hasAccountIntent || exactMatch ? top : undefined,
-      links: [{ label: "Browse All Accounts", href: "/shop" }],
+      products: showProducts ? top : undefined,
+      links: showProducts ? [{ label: "Browse All Accounts", href: "/shop" }] : undefined,
       quickReplies: ["Under ₹2,000", "Accounts with knives", "Check VP prices", "Open Support Ticket"],
     });
   } catch (err) {
